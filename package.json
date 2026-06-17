@@ -1,0 +1,16 @@
+{
+  "name": "validator-control-monorepo",
+  "private": true,
+  "scripts": {
+    "start": "pnpm run start --parallel",
+    "build": "pnpm --filter=\"./packages/**\" build",
+    "__dev": "pnpm --filter ./packages/* run dev"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.3",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "core": "link:packages/core"
+  }
+}
