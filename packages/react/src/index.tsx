@@ -1,12 +1,13 @@
-import { group, required, string, minLength, number, more, subgroup, InferSchemaType } from '@packages/core';
+import { group, required, string, minLength, number, more, subgroup, field } from '@packages/core';
 
 const schema = group<{ name: string; age: number; address: { street: string; city: string } }>({
-    name: [required(), string(), minLength(2)],
-    age:  [required(), number(), more(0)],
-    address: [required(), subgroup<{ street: string; city: string }>({
-        street: [required(), string(), minLength(2)],
-        city:   [required(), string(), minLength(2)]
-    })]
+    name: field(required(), string(), minLength(2)),
+    age:  field(required(), number(), more(0)),
+    // subgroup<{ street: string; city: string }>
+    address: field(required(), subgroup<{ street: string; city: string }>({
+        street: field(required(), string(), minLength(2)),
+        city:   field(required(), string(), minLength(2))
+    }))
 });
 
 // metadata agregado por campo
@@ -17,7 +18,7 @@ console.log(schema.metadata);
 // }
 
 // validate está dentro do schema
-const result1 = schema.validate<InferSchemaType<typeof schema>>({ name: '', age: 5, address: { street: 'Main St', city: '' } });
+const result1 = schema.validate({ name: '', age: 5, address: { street: 'Main St', city: '' } });
 console.log(result1);
 
 // parar no primeiro campo com erro

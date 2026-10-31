@@ -1,70 +1,61 @@
+import { Validator } from '../validator.js';
+import type { FieldValidator, ValidationError } from '../types.js';
 import { group } from '../group.js';
-import type { FieldValidator, FieldValidatorGroup, GroupFields, Schema, ValidationError } from '../types.js';
+
+export type SubgroupRule = FieldValidator<unknown> & { _schema: Validator };
+export type ListRule = FieldValidator<unknown> & { _itemValidator: Validator };
 
 /**
- * Validates a field as a nested object using a sub-schema created with `group()`.
- * Errors from nested fields are prefixed with the parent field name: `address.city`.
+ * Validates a field as a nested object using a `Validator` created with `group()`.
+ * Nested field errors are prefixed with the parent field name: `address.city`.
  *
  * @example
- * const addressSchema = group<Address>({ city: [required(), string()] });
- * const schema = group<User>({ address: [required(), subgroup(addressSchema)] });
+ * const addressSchema = group({ city: field(required(), string()) });
+ * const schema = group({ address: field(required(), subgroup(addressSchema)) });
  */
-export function subgroup<T extends Record<string, unknown>>(
-  schemaOrFields: Schema<T> | GroupFields<T>,
-  message?: string,
-): FieldValidator<unknown> {
-  const schema = 'validate' in schemaOrFields ? schemaOrFields as Schema<T> : group(schemaOrFields);
-
+export function subgroup<T extends Record<string, unknown> = Record<string, unknown>>(fields: { [K in keyof T]?: Validator }, message?: string): SubgroupRule {
   return {
     metadata: { subgroup: true },
+    _schema: group(fields),
     validate(field, value): ValidationError | ValidationError[] | null {
       if (typeof value !== 'object' || value === null || Array.isArray(value))
         return { field, rule: 'subgroup', message: message ?? `${field} must be an object` };
 
-      const result = schema.validate(value as T);
-
+      const result = this._schema.validate(value as Record<string, unknown>);
       return !result.valid ? result.errors.map(e => ({ ...e, field: `${field}.${e.field}` })) : null;
     },
   };
 }
 
 /**
- * Validates each item in an array field using the provided validator group.
- * Errors reference each item as `field[0]`, `field[1]`, etc.
+ * Validates each item in an array field using a `Validator` created with `field()`.
+ * Item errors reference each position as `field[0]`, `field[1]`, etc.
  *
  * @example
  * // list of strings
- * tags: [required(), list([string(), minLength(1)])]
+ * tags: field(required(), list(field(string(), minLength(1))))
  *
  * // list of objects
- * items: [required(), list([subgroup(itemSchema)])]
+ * items: field(required(), list(field(subgroup(itemSchema))))
  */
-export function list(
-  validators: FieldValidatorGroup<unknown>,
-  message?: string,
-): FieldValidator<unknown> {
+export function list(itemValidator: Validator, message?: string): ListRule {
   return {
     metadata: { list: true },
+    _itemValidator: itemValidator,
     validate(field, value, data): ValidationError | ValidationError[] | null {
-      if (!Array.isArray(value)) {
+      if (!Array.isArray(value))
         return { field, rule: 'list', message: message ?? `${field} must be an array` };
-      }
+
       const errors: ValidationError[] = [];
       for (let i = 0; i < value.length; i++) {
-        const itemField = `${field}[${i}]`;
-        for (const validator of validators) {
-          const error = validator.validate(itemField, value[i], data);
-          if (error !== null) {
-            if (Array.isArray(error)) {
-              errors.push(...error);
-            } else {
-              errors.push(error);
-            }
-            break;
-          }
+        const error = itemValidator._runRules(`${field}[${i}]`, value[i], data);
+        if (error !== null) {
+          if (Array.isArray(error)) errors.push(...error);
+          else errors.push(error);
         }
       }
       return errors.length > 0 ? errors : null;
     },
   };
 }
+
