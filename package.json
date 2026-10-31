@@ -4,6 +4,7 @@
   "scripts": {
     "start": "pnpm run start --parallel",
     "build": "pnpm --filter=\"./packages/**\" build",
+    "build:core": "pnpm --filter core build",
     "__dev": "pnpm --filter ./packages/* run dev"
   },
   "devDependencies": {
