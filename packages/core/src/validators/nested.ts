@@ -1,6 +1,5 @@
 import { Validator } from '../validator.js';
 import type { FieldValidator, ValidationError } from '../types.js';
-import { group } from '../group.js';
 
 export type SubgroupRule = FieldValidator<unknown> & { _schema: Validator };
 export type ListRule = FieldValidator<unknown> & { _itemValidator: Validator };
@@ -13,15 +12,15 @@ export type ListRule = FieldValidator<unknown> & { _itemValidator: Validator };
  * const addressSchema = group({ city: field(required(), string()) });
  * const schema = group({ address: field(required(), subgroup(addressSchema)) });
  */
-export function subgroup<T extends Record<string, unknown> = Record<string, unknown>>(fields: { [K in keyof T]?: Validator }, message?: string): SubgroupRule {
+export function subgroup(schema: Validator, message?: string): SubgroupRule {
   return {
     metadata: { subgroup: true },
-    _schema: group(fields),
+    _schema: schema,
     validate(field, value): ValidationError | ValidationError[] | null {
       if (typeof value !== 'object' || value === null || Array.isArray(value))
         return { field, rule: 'subgroup', message: message ?? `${field} must be an object` };
 
-      const result = this._schema.validate(value as Record<string, unknown>);
+      const result = schema.validate(value as Record<string, unknown>);
       return !result.valid ? result.errors.map(e => ({ ...e, field: `${field}.${e.field}` })) : null;
     },
   };
