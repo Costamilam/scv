@@ -2,7 +2,7 @@
   "name": "validator-control-monorepo",
   "private": true,
   "scripts": {
-    "build": "pnpm --filter @packages/core build && pnpm --filter @packages/react build",
+    "build": "pnpm --filter @packages/core build && pnpm --filter @packages/react build && pnpm --filter @packages/core-demos build",
     "start": "pnpm --filter @packages/core start & pnpm --filter @packages/react start & wait",
     "build:core": "pnpm --filter @packages/core build",
     "start:core": "pnpm --filter @packages/core start",

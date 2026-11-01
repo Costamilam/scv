@@ -45,7 +45,7 @@ export class Validator {
     }
 
     if (this.#listItemValidator) {
-      result.of = this.#listItemValidator.meta;
+      result.items = this.#listItemValidator.meta;
     }
 
     for (const rule of this.#rules) {

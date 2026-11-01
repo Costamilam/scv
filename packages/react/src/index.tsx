@@ -84,13 +84,13 @@ console.log(schema.meta);
 //     name: { label: 'Nome', required: true, string: true, minLength: 2 },
 //     age: { label: 'Idade', required: true, number: true, more: 0 },
 //     address: { required: true, fields: { street: { ... }, city: { ... } } },
-//     tags: { required: true, list: true, of: { label: 'Tag', string: true, required: true, minLength: 3 }, minSize: 1, maxSize: 10 }
+//     tags: { required: true, list: true, items: { label: 'Tag', string: true, required: true, minLength: 3 }, minSize: 1, maxSize: 10 }
 //   }
 // }
 console.log(list(field(required(), string(), meta({ is: 'list' })), list.max(2), meta({ label: 'Tags' })).meta);
-// { list: true, maxSize: 2, label: 'Tags', of: { is: 'list', required: true, string: true } }
+// { list: true, maxSize: 2, label: 'Tags', items: { is: 'list', required: true, string: true } }
 console.log(list(group<{ name: string }>({ name: field(required(), string(), meta({ label: 'Name' })) }), list.max(2), meta({ label: 'Names' })).meta);
-// { list: true, maxSize: 2, label: 'Names', of: { fields: { name: { label: 'Name', required: true, string: true } } } }
+// { list: true, maxSize: 2, label: 'Names', items: { fields: { name: { label: 'Name', required: true, string: true } } } }
 
 // validate está dentro do schema
 const result1 = await schema.validate({ name: '', age: 5, active: 'on', internal: 'remove-me', address: { street: 'Main St', city: '' }, tags: ['hello', '1', '', undefined, null] });
