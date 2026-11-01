@@ -1,11 +1,11 @@
-import { Validator } from '../validator.js';
+import { Validator } from './validator.js';
 import type {
   FieldMetadata,
   FieldValidator,
   FieldValidatorGroup,
   TransformMode,
   ValidationContext,
-} from '../types.js';
+} from './types.js';
 
 export type WhenCondition =
   | ((value: unknown, data: Record<string, unknown>, context: ValidationContext) => boolean | Promise<boolean>)

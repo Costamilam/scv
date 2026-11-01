@@ -4,13 +4,13 @@ export { Validator } from './validator.js';
 
 export * from './group.js';
 
-export * from './validators/general.js';
+export * from './general.js';
 
-export * from './validators/string.js';
+export * from './types/string.js';
 
-export * from './validators/number.js';
+export * from './types/number.js';
 
-export * from './validators/boolean.js';
+export * from './types/boolean.js';
 
-export * from './validators/nested.js';
+export * from './list.js';
 

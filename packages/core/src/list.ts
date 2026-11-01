@@ -1,6 +1,5 @@
-import { Validator } from '../validator.js';
-import { group } from '../group.js';
-import type { FieldValidator } from '../types.js';
+import { Validator } from './validator.js';
+import type { FieldValidator } from './types.js';
 import { field } from './general.js';
 
 export type SubgroupRule = FieldValidator<unknown> & { _schema: Validator };
