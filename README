@@ -2,7 +2,7 @@
 
 O pacote em `index.ts` é uma biblioteca de validação estrutural para objetos e campos, com foco em esquemas declarativos. Ela permite definir regras para cada propriedade de um objeto, validar o conjunto completo e também validar um campo específico por caminho (como `address.street` ou `items.0.name`).
 
-Em termos práticos, ele funciona como um validador de formulários/DTOs em TypeScript: você cria um schema com `group(...)`, define cada campo com `field(...)` e combina regras como `required()`, `string()`, `min()`, `list(...)`, `subgroup(...)`, etc.
+Em termos práticos, ele funciona como um validador de formulários/DTOs em TypeScript: você cria schemas com `group(...)`, define campos com `field(...)` e compõe regras namespaced como `string.min(...)`, `number.min(...)`, `list.max(...)` e `group.truncate()`.
 
 ---
 
@@ -18,9 +18,9 @@ A classe central está em `validator.ts`. Ela representa:
 
 Ela expõe os métodos:
 
-- `validate(data, options?)`: valida todos os campos do objeto;
-- `validateAt(path, data)`: valida um campo único a partir de um caminho;
-- `metadata(overrides)`: acrescenta metadados ao campo/schema.
+- `validate(data, options?)`: valida todos os campos e retorna uma `Promise`;
+- `validateAt(path, data, options?)`: valida um campo por caminho e retorna uma `Promise`;
+- `meta`: getter com os metadados agregados do schema.
 
 Internamente, o `Validator` percorre as regras e retorna erros no formato:
 
@@ -37,14 +37,14 @@ Em `group.ts`, a função `group()` cria um schema para objetos. Ela recebe um m
 
 Exemplo de ideia:
 
-- `group({ name: field(required(), string()), age: field(number(), min(0)) })`
+- `group({ name: field(required(), string(), string.min(2)), age: field(number(), number.min(0)) })`
 
 Esse schema valida todo o objeto e também permite validação pontual via `validateAt`.
 
 ---
 
 ### 3) Tipos e contratos
-Em `types.ts` estão as interfaces que definem o contrato do sistema:
+Em `types.ts` estão os contratos compartilhados; as regras específicas ficam nos módulos `types/string.ts`, `types/number.ts` e `types/boolean.ts`:
 
 - `ValidationError`
 - `ValidationResult`
@@ -56,7 +56,7 @@ Em `types.ts` estão as interfaces que definem o contrato do sistema:
 Esses tipos deixam claro que cada regra é um objeto com:
 
 - `metadata`
-- `validate(field, value, data)`
+- `validate(field, value, data, context)`, que retorna `Promise`
 
 Ou seja, cada regra é uma função de validação com contexto do campo e do dado completo.
 
@@ -65,13 +65,15 @@ Ou seja, cada regra é uma função de validação com contexto do campo e do da
 ## 🔧 Regras prontas
 
 ### Validações gerais
-Em `general.ts`, ficam as regras mais básicas:
+Em `general.ts`, ficam as operações gerais:
 
 - `field(...)`: cria um validador a partir de várias regras;
-- `metadata(...)`: adiciona dados auxiliares sem validar;
+- `meta(...)`: adiciona dados auxiliares sem validar;
 - `required()`: exige valor preenchido;
 - `oneOf()`: exige que o valor esteja em uma lista;
-- `test()`: valida com callback customizado;
+- `test()`: valida com callback síncrono ou assíncrono;
+- `transform()`: transforma valores antes ou depois da validação;
+- `when()`: seleciona regras com base nos dados ou no contexto;
 - `rules()`: agrupa várias regras em um array tipado.
 
 Essa camada permite tanto validações simples quanto cruzadas entre campos, porque a função `validate` recebe o objeto inteiro como `data`.
@@ -79,48 +81,38 @@ Essa camada permite tanto validações simples quanto cruzadas entre campos, por
 ---
 
 ### Strings
-Em `string.ts`:
+O namespace chamável `string()` valida o tipo. As demais regras e transformações são propriedades do namespace:
 
 - `string()`
-- `minLength()`
-- `maxLength()`
-- `pattern()`
-- `email()`
+- `string.min()`
+- `string.max()`
+- `string.pattern()`
+- `string.email()`
+- `string.trim()`
 
 Essas regras verificam tipo e comprimento, regex e formato de e-mail.
 
 ---
 
 ### Números
-Em `number.ts`:
+O namespace `number()` valida o tipo numérico e também oferece:
 
 - `number()`
-- `integer()`
-- `min()`
-- `max()`
-- `more()`
-- `less()`
-- `positive()`
-- `negative()`
+- `number.integer()`
+- `number.min()` / `number.max()`
+- `number.more()` / `number.less()`
+- `number.positive()` / `number.negative()`
+- `number.parse()`
 
 São validações numéricas com mensagens automáticas.
 
 ---
 
 ### Booleano
-Em `boolean.ts`:
+`boolean()` valida o tipo; `boolean.parse()` converte valores reconhecidos como `on/off` e `1/0`.
 
-- `boolean()`
-
-Valida que o valor seja realmente booleano.
-
----
-
-### Objetos e listas aninhadas
-Em `nested.ts`:
-
-- `subgroup(schema)`: valida um objeto aninhado usando outro schema;
-- `list(itemValidator)`: valida cada item de um array.
+### Objetos e listas
+`group(...)` define campos de objetos; `group.omit(...)` remove propriedades explicitamente e `group.truncate()` mantém somente as propriedades declaradas no schema. `list(...)` valida itens e oferece `list.min(...)`, `list.max(...)` e `list.truncate()`.
 
 Essas regras são importantes porque o pacote lida com estruturas complexas:
 
@@ -140,7 +132,7 @@ O funcionamento geral é:
 1. você define um schema com `group(...)`;
 2. cada campo é criado com `field(...)`;
 3. cada campo recebe uma ou mais regras;
-4. `validate()` percorre os campos e aplica as regras;
+4. `await validate()` percorre os campos e aguarda as regras;
 5. se alguma falhar, gera um erro `{ field, rule, message }`;
 6. `validateAt()` navega por um caminho e valida somente aquele ponto.
 

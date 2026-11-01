@@ -1,6 +1,6 @@
 import { Validator } from './validator.js';
 import type { FieldValidator } from './types.js';
-import { field } from './general.js';
+import { field, transform } from './general.js';
 
 export type SubgroupRule = FieldValidator<unknown> & { _schema: Validator };
 export type ListRule = FieldValidator<unknown> & { _itemValidator: Validator };
@@ -11,10 +11,10 @@ export type ListRule = FieldValidator<unknown> & { _itemValidator: Validator };
  *
  * @example
  * // list of strings
- * tags: field(required(), list(field(string(), minLength(1))))
+ * tags: field(required(), list(field(string(), string.min(1))))
  *
  * // list of objects
- * items: field(required(), list(field(subgroup(itemSchema))))
+ * items: field(required(), list(field(group(itemSchema))))
  */
 export function list(
   itemValidator: Validator | FieldValidator<any>,
@@ -38,5 +38,47 @@ export function list(
     undefined,
     { listItemValidator: normalizedItemValidator },
   );
+}
+
+function minSize(min: number, message?: string): FieldValidator<unknown> {
+  return {
+    metadata: { minSize: min },
+    async validate(field, value) {
+      if (!Array.isArray(value) || value.length < min) {
+        return { field, rule: 'minSize', message: message ?? `${field} must have at least ${min} item(s)` };
+      }
+      return null;
+    },
+  };
+}
+
+function maxSize(max: number, message?: string): FieldValidator<unknown> {
+  return {
+    metadata: { maxSize: max },
+    async validate(field, value) {
+      if (!Array.isArray(value) || value.length > max) {
+        return { field, rule: 'maxSize', message: message ?? `${field} must have at most ${max} item(s)` };
+      }
+      return null;
+    },
+  };
+}
+
+function truncateList(maxItems?: number): FieldValidator<unknown> {
+  if (maxItems !== undefined && (!Number.isInteger(maxItems) || maxItems < 0)) {
+    throw new RangeError('maxItems must be a non-negative integer');
+  }
+
+  return transform((value, context) => {
+    if (!Array.isArray(value)) return value;
+    const limit = maxItems ?? context.maxSize;
+    return typeof limit === 'number' ? value.slice(0, limit) : value;
+  }, { truncate: 'before' });
+}
+
+export namespace list {
+  export const min = minSize;
+  export const max = maxSize;
+  export const truncate = truncateList;
 }
 

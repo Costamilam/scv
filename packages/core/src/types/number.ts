@@ -1,4 +1,5 @@
 import type { FieldValidator } from '../types.js';
+import { transform } from '../general.js';
 
 export function number(message?: string): FieldValidator<unknown> {
   return {
@@ -12,7 +13,7 @@ export function number(message?: string): FieldValidator<unknown> {
   };
 }
 
-export function integer(message?: string): FieldValidator<unknown> {
+function validateInteger(message?: string): FieldValidator<unknown> {
   return {
     metadata: { integer: true },
     async validate(field, value) {
@@ -25,7 +26,7 @@ export function integer(message?: string): FieldValidator<unknown> {
 }
 
 /** Value must be >= minimum (inclusive). */
-export function min(minimum: number, message?: string): FieldValidator<unknown> {
+function validateMin(minimum: number, message?: string): FieldValidator<unknown> {
   return {
     metadata: { min: minimum },
     async validate(field, value) {
@@ -42,7 +43,7 @@ export function min(minimum: number, message?: string): FieldValidator<unknown> 
 }
 
 /** Value must be <= maximum (inclusive). */
-export function max(maximum: number, message?: string): FieldValidator<unknown> {
+function validateMax(maximum: number, message?: string): FieldValidator<unknown> {
   return {
     metadata: { max: maximum },
     async validate(field, value) {
@@ -59,7 +60,7 @@ export function max(maximum: number, message?: string): FieldValidator<unknown> 
 }
 
 /** Value must be strictly > than (exclusive). */
-export function more(than: number, message?: string): FieldValidator<unknown> {
+function validateMore(than: number, message?: string): FieldValidator<unknown> {
   return {
     metadata: { more: than },
     async validate(field, value) {
@@ -76,7 +77,7 @@ export function more(than: number, message?: string): FieldValidator<unknown> {
 }
 
 /** Value must be strictly < than (exclusive). */
-export function less(than: number, message?: string): FieldValidator<unknown> {
+function validateLess(than: number, message?: string): FieldValidator<unknown> {
   return {
     metadata: { less: than },
     async validate(field, value) {
@@ -92,7 +93,7 @@ export function less(than: number, message?: string): FieldValidator<unknown> {
   };
 }
 
-export function positive(message?: string): FieldValidator<unknown> {
+function validatePositive(message?: string): FieldValidator<unknown> {
   return {
     metadata: { positive: true },
     async validate(field, value) {
@@ -104,7 +105,7 @@ export function positive(message?: string): FieldValidator<unknown> {
   };
 }
 
-export function negative(message?: string): FieldValidator<unknown> {
+function validateNegative(message?: string): FieldValidator<unknown> {
   return {
     metadata: { negative: true },
     async validate(field, value) {
@@ -114,4 +115,25 @@ export function negative(message?: string): FieldValidator<unknown> {
       return null;
     },
   };
+}
+
+function parseNumber(): FieldValidator<unknown> {
+  return transform((value) => {
+    if (typeof value === 'number') return value;
+    if (typeof value !== 'string' || value.trim() === '') return value;
+
+    const converted = Number(value);
+    return Number.isFinite(converted) ? converted : value;
+  }, { parseNumber: 'before' });
+}
+
+export namespace number {
+  export const integer = validateInteger;
+  export const min = validateMin;
+  export const max = validateMax;
+  export const more = validateMore;
+  export const less = validateLess;
+  export const positive = validatePositive;
+  export const negative = validateNegative;
+  export const parse = parseNumber;
 }

@@ -67,11 +67,11 @@ export function replace(...validators: FieldValidator<any>[]): { mode: 'replace'
  *
  * @example
  * field(
- *   when({ role: 'admin' }, field(required(), string()), field(string(), minLength(3)))
+ *   when({ role: 'admin' }, field(required(), string()), field(string(), string.min(3)))
  * )
  *
  * field(
- *   when((value) => value === 'vip', merge(required(), minLength(10)))
+ *   when((value) => value === 'vip', merge(required(), string.min(10)))
  * )
  */
 export function when(
@@ -107,8 +107,8 @@ export function when(
  * Replaces the array syntax `[required(), string()]`.
  *
  * @example
- * field(required(), string(), minLength(2))
- * field(required(), number(), min(0)).metadata({ label: 'Age' })
+ * field(required(), string(), string.min(2))
+ * field(required(), number(), number.min(0)).meta({ label: 'Age' })
  */
 export function field(...validators: (FieldValidator<any> | Validator)[]): Validator {
   const rules = validators.map((validator): FieldValidator<unknown> => {
@@ -138,48 +138,16 @@ export function field(...validators: (FieldValidator<any> | Validator)[]): Valid
   return new Validator(rules);
 }
 
-export function minSize(min: number, message?: string): FieldValidator<unknown> {
-  return {
-    metadata: { minSize: min },
-    async validate(field, value) {
-      if (!Array.isArray(value) || value.length < min) {
-        return {
-          field,
-          rule: 'minSize',
-          message: message ?? `${field} must have at least ${min} item(s)`,
-        };
-      }
-      return null;
-    },
-  };
-}
-
-export function maxSize(max: number, message?: string): FieldValidator<unknown> {
-  return {
-    metadata: { maxSize: max },
-    async validate(field, value) {
-      if (!Array.isArray(value) || value.length > max) {
-        return {
-          field,
-          rule: 'maxSize',
-          message: message ?? `${field} must have at most ${max} item(s)`,
-        };
-      }
-      return null;
-    },
-  };
-}
-
 /**
  * Adds metadata to a field without creating a validation rule.
  * Used inside `field()` to attach UI or schema hints.
  *
  * @example
- * field(string(), metadata({ label: 'Full Name', placeholder: 'Enter your name' }))
+ * field(string(), meta({ label: 'Full Name', placeholder: 'Enter your name' }))
  */
-export function metadata(meta: FieldMetadata): FieldValidator<unknown> {
+export function meta(metadata: FieldMetadata): FieldValidator<unknown> {
   return {
-    metadata: meta,
+    metadata,
     async validate() {
       return null;
     },
@@ -205,74 +173,6 @@ export function transform<TInput = unknown, TOutput = unknown>(
       return null;
     },
   };
-}
-
-export function trim(): FieldValidator<string> {
-  return transform<unknown, unknown>(
-    (value) => (typeof value === 'string' ? value.trim() : value),
-    { trim: 'before' },
-  ) as FieldValidator<string>;
-}
-
-export function lowercase(): FieldValidator<unknown> {
-  return transform((value) => (typeof value === 'string' ? value.toLowerCase() : value), { lowercase: 'before' });
-}
-
-export function uppercase(): FieldValidator<unknown> {
-  return transform((value) => (typeof value === 'string' ? value.toUpperCase() : value), { uppercase: 'before' });
-}
-
-export function toNumber(): FieldValidator<unknown> {
-  return transform((value) => {
-    if (typeof value === 'number') return value;
-    if (typeof value !== 'string' || value.trim() === '') return value;
-
-    const converted = Number(value);
-    return Number.isFinite(converted) ? converted : value;
-  }, { toNumber: 'before' });
-}
-
-export function toBoolean(): FieldValidator<unknown> {
-  return transform((value) => {
-    if (typeof value === 'boolean') return value;
-    if (value === 1 || value === 0) return value === 1;
-    if (typeof value !== 'string') return value;
-
-    const normalized = value.trim().toLowerCase();
-    if (normalized === 'true' || normalized === 'on' || normalized === '1') return true;
-    if (normalized === 'false' || normalized === 'off' || normalized === '0') return false;
-    return value;
-  }, { toBoolean: 'before' });
-}
-
-export function omit(...props: string[]): FieldValidator<unknown> {
-  return transform((value, context) => {
-    if (value === null || typeof value !== 'object' || Array.isArray(value) || value instanceof Date) {
-      return value;
-    }
-
-    const source = value as Record<string, unknown>;
-    const allowedProps = props.length > 0
-      ? Object.keys(source).filter((prop) => !props.includes(prop))
-      : Object.keys((context.fields as FieldMetadata | undefined) ?? {});
-    const result: Record<string, unknown> = {};
-    for (const prop of allowedProps) {
-      if (Object.prototype.hasOwnProperty.call(source, prop)) result[prop] = source[prop];
-    }
-    return result;
-  }, { omit: 'before' });
-}
-
-export function truncate(maxItems?: number): FieldValidator<unknown> {
-  if (maxItems !== undefined && (!Number.isInteger(maxItems) || maxItems < 0)) {
-    throw new RangeError('maxItems must be a non-negative integer');
-  }
-
-  return transform((value, context) => {
-    if (!Array.isArray(value)) return value;
-    const limit = maxItems ?? context.maxSize;
-    return typeof limit === 'number' ? value.slice(0, limit) : value;
-  }, { truncate: 'before' });
 }
 
 export function required(message?: string): FieldValidator<unknown> {

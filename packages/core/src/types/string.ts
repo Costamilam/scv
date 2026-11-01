@@ -1,4 +1,5 @@
 import type { FieldValidator } from '../types.js';
+import { transform } from '../general.js';
 
 export function string(message?: string): FieldValidator<unknown> {
   return {
@@ -12,7 +13,7 @@ export function string(message?: string): FieldValidator<unknown> {
   };
 }
 
-export function minLength(min: number, message?: string): FieldValidator<unknown> {
+function validateMinLength(min: number, message?: string): FieldValidator<unknown> {
   return {
     metadata: { minLength: min },
     async validate(field, value) {
@@ -28,7 +29,7 @@ export function minLength(min: number, message?: string): FieldValidator<unknown
   };
 }
 
-export function maxLength(max: number, message?: string): FieldValidator<unknown> {
+function validateMaxLength(max: number, message?: string): FieldValidator<unknown> {
   return {
     metadata: { maxLength: max },
     async validate(field, value) {
@@ -44,7 +45,7 @@ export function maxLength(max: number, message?: string): FieldValidator<unknown
   };
 }
 
-export function pattern(regex: RegExp, message?: string): FieldValidator<unknown> {
+function validatePattern(regex: RegExp, message?: string): FieldValidator<unknown> {
   return {
     metadata: { pattern: regex.source },
     async validate(field, value) {
@@ -60,7 +61,7 @@ export function pattern(regex: RegExp, message?: string): FieldValidator<unknown
   };
 }
 
-export function email(message?: string): FieldValidator<unknown> {
+function validateEmail(message?: string): FieldValidator<unknown> {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return {
     metadata: { email: true },
@@ -71,4 +72,29 @@ export function email(message?: string): FieldValidator<unknown> {
       return null;
     },
   };
+}
+
+function trimString(): FieldValidator<string> {
+  return transform<unknown, unknown>(
+    (value) => (typeof value === 'string' ? value.trim() : value),
+    { trim: 'before' },
+  ) as FieldValidator<string>;
+}
+
+function lowercaseString(): FieldValidator<unknown> {
+  return transform((value) => (typeof value === 'string' ? value.toLowerCase() : value), { lowercase: 'before' });
+}
+
+function uppercaseString(): FieldValidator<unknown> {
+  return transform((value) => (typeof value === 'string' ? value.toUpperCase() : value), { uppercase: 'before' });
+}
+
+export namespace string {
+  export const min = validateMinLength;
+  export const max = validateMaxLength;
+  export const pattern = validatePattern;
+  export const email = validateEmail;
+  export const trim = trimString;
+  export const lowercase = lowercaseString;
+  export const uppercase = uppercaseString;
 }

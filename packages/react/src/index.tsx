@@ -1,63 +1,62 @@
 import {
-    group, required, string, minLength, number, more, field, list, metadata, minSize, maxSize,
-    boolean, omit, oneOf, toBoolean, toNumber, transform, trim, truncate, when,
+    group, required, string, number, boolean, field, list, meta, oneOf, transform, when,
 } from '@packages/core';
 
 const schema = field(
-    metadata({ as: 'form' }),
+    meta({ as: 'form' }),
     required(),
-    omit(),
+    group.truncate(),
     group<{ name: string; age: number; active: boolean; address: { street: string; city: string }, tags: string[] }>({
         name: field(
-            metadata({ label: 'Nome' }),
+            meta({ label: 'Nome' }),
             required(),
             string(),
-            minLength(2),
-            trim(),
+            string.min(2),
+            string.trim(),
             transform((value: string, context) => context.preserveWhitespace === true ? value : value.replace(/\s+/g, ' '), { normalizeWhitespace: 'before' })
         ),
         age: field(
-            metadata({ label: 'Idade' }),
+            meta({ label: 'Idade' }),
             required(),
-            toNumber(),
+            number.parse(),
             number(),
-            more(0)
+            number.min(1)
         ),
         active: field(
-            metadata({ label: 'Ativo' }),
+            meta({ label: 'Ativo' }),
             required(),
-            toBoolean(),
+            boolean.parse(),
             boolean(),
         ),
         address: field(
             required(),
             group<{ street: string; city: string }>({
                 street: field(
-                    metadata({ label: 'Rua' }),
+                    meta({ label: 'Rua' }),
                     required(),
                     string(),
-                    minLength(2)
+                    string.min(2)
                 ),
                 city: field(
-                    metadata({ label: 'Cidade' }),
+                    meta({ label: 'Cidade' }),
                     required(),
                     string(),
-                    minLength(2)
+                    string.min(2)
                 ),
             })
         ),
         tags: field(
             required(),
-            truncate(),
+            list.truncate(),
             list(
                 field(
-                    metadata({ label: 'Tag' }),
+                    meta({ label: 'Tag' }),
                     string(),
                     required(),
-                    minLength(3)
+                    string.min(3)
                 ),
-                minSize(1),
-                maxSize(10)
+                list.min(1),
+                list.max(10)
             )
         )
     })
@@ -71,7 +70,7 @@ const roleSchema = group({
     )),
 });
 
-async function runDemo() {
+!async function() {
 console.log(await roleSchema.validate(
     { status: 'published' },
     { context: { userRole: 'adm' } },
@@ -88,9 +87,9 @@ console.log(schema.meta);
 //     tags: { required: true, list: true, of: { label: 'Tag', string: true, required: true, minLength: 3 }, minSize: 1, maxSize: 10 }
 //   }
 // }
-console.log(list(field(required(), string(), metadata({ is: 'list' })), maxSize(2), metadata({ label: 'Tags' })).meta);
+console.log(list(field(required(), string(), meta({ is: 'list' })), list.max(2), meta({ label: 'Tags' })).meta);
 // { list: true, maxSize: 2, label: 'Tags', of: { is: 'list', required: true, string: true } }
-console.log(list(group<{ name: string }>({ name: field(required(), string(), metadata({ label: 'Name' })) }), maxSize(2), metadata({ label: 'Names' })).meta);
+console.log(list(group<{ name: string }>({ name: field(required(), string(), meta({ label: 'Name' })) }), list.max(2), meta({ label: 'Names' })).meta);
 // { list: true, maxSize: 2, label: 'Names', of: { fields: { name: { label: 'Name', required: true, string: true } } } }
 
 // validate está dentro do schema
@@ -102,12 +101,10 @@ const result2 = await schema.validate({ name: '', age: 5, active: 'off' }, { sto
 console.log(result2);
 
 // listas
-const result3 = await list(field(required(), string()), maxSize(2)).validate(['hello', '', 'world']);
+const result3 = await list(field(required(), string()), list.max(2)).validate(['hello', '', 'world']);
 console.log(result3);
 
 // Válido
 const result4 = await schema.validate({ name: ' Guilherme ', age: '26', active: '1', internal: 'remove-me', address: { street: 'Main St', city: 'Flores da Cunha' }, tags: ['hello', 'world'] });
 console.log(result4);
-}
-
-void runDemo();
+}();

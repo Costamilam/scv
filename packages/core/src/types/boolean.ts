@@ -1,4 +1,5 @@
 import type { FieldValidator } from '../types.js';
+import { transform } from '../general.js';
 
 export function boolean(message?: string): FieldValidator<unknown> {
   return {
@@ -10,4 +11,21 @@ export function boolean(message?: string): FieldValidator<unknown> {
       return null;
     },
   };
+}
+
+function parseBoolean(): FieldValidator<unknown> {
+  return transform((value) => {
+    if (typeof value === 'boolean') return value;
+    if (value === 1 || value === 0) return value === 1;
+    if (typeof value !== 'string') return value;
+
+    const normalized = value.trim().toLowerCase();
+    if (normalized === 'true' || normalized === 'on' || normalized === '1') return true;
+    if (normalized === 'false' || normalized === 'off' || normalized === '0') return false;
+    return value;
+  }, { parseBoolean: 'before' });
+}
+
+export namespace boolean {
+  export const parse = parseBoolean;
 }
