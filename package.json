@@ -2,9 +2,12 @@
   "name": "validator-control-monorepo",
   "private": true,
   "scripts": {
-    "start": "pnpm run start --parallel",
-    "build": "pnpm --filter=\"./packages/**\" build",
-    "build:core": "pnpm --filter core build",
+    "build": "pnpm --filter @packages/core build && pnpm --filter @packages/react build",
+    "start": "pnpm --filter @packages/core start & pnpm --filter @packages/react start & wait",
+    "build:core": "pnpm --filter @packages/core build",
+    "start:core": "pnpm --filter @packages/core start",
+    "build:react": "pnpm --filter @packages/react build",
+    "start:react": "pnpm --filter @packages/react start",
     "__dev": "pnpm --filter ./packages/* run dev"
   },
   "devDependencies": {

@@ -1,5 +1,90 @@
 import { Validator } from '../validator.js';
-import type { FieldMetadata, FieldValidator, FieldValidatorGroup } from '../types.js';
+import type { FieldMetadata, FieldValidator, FieldValidatorGroup, TransformMode } from '../types.js';
+
+export type WhenCondition =
+  | ((value: unknown, data: Record<string, unknown>) => boolean)
+  | Record<string, unknown | ((value: unknown, data: Record<string, unknown>) => boolean)>;
+
+export type ConditionalBranch =
+  | Validator
+  | FieldValidator<unknown>
+  | FieldValidator<unknown>[]
+  | { mode: 'merge' | 'replace'; validators: FieldValidator<unknown>[] }
+  | null
+  | undefined;
+
+function asValidator(branch: ConditionalBranch): Validator | null {
+  if (branch == null) return null;
+  if (branch instanceof Validator) return branch;
+
+  if (Array.isArray(branch)) {
+    return field(...branch);
+  }
+
+  if ('mode' in branch && Array.isArray(branch.validators)) {
+    return field(...branch.validators);
+  }
+
+  return field(branch as FieldValidator<unknown>);
+}
+
+function matchesCondition(
+  condition: WhenCondition,
+  value: unknown,
+  data: Record<string, unknown>,
+): boolean {
+  if (typeof condition === 'function') {
+    return condition(value, data);
+  }
+
+  for (const key in condition) {
+    const expected = condition[key];
+    const actual = data[key];
+    const result = typeof expected === 'function' ? expected(actual, data) : actual === expected;
+    if (!result) return false;
+  }
+
+  return true;
+}
+
+export function merge(...validators: FieldValidator<unknown>[]): { mode: 'merge'; validators: FieldValidator<unknown>[] } {
+  return { mode: 'merge', validators };
+}
+
+export function replace(...validators: FieldValidator<unknown>[]): { mode: 'replace'; validators: FieldValidator<unknown>[] } {
+  return { mode: 'replace', validators };
+}
+
+/**
+ * Conditionally applies a validation branch based on another field or on the value itself.
+ *
+ * @example
+ * field(
+ *   when({ role: 'admin' }, field(required(), string()), field(string(), minLength(3)))
+ * )
+ *
+ * field(
+ *   when((value) => value === 'vip', merge(required(), minLength(10)))
+ * )
+ */
+export function when(
+  condition: WhenCondition,
+  ifTrue: ConditionalBranch,
+  ifFalse?: ConditionalBranch,
+): FieldValidator<unknown> {
+  const trueBranch = asValidator(ifTrue);
+  const falseBranch = asValidator(ifFalse ?? null);
+
+  return {
+    metadata: { when: true },
+    validate(fieldName, value, data) {
+      const matches = matchesCondition(condition, value, data);
+      const branch = matches ? trueBranch : falseBranch;
+      if (!branch) return null;
+      return branch._runRules(fieldName, value, data);
+    },
+  };
+}
 
 /**
  * Creates a field validator from a list of rules.
@@ -11,6 +96,38 @@ import type { FieldMetadata, FieldValidator, FieldValidatorGroup } from '../type
  */
 export function field(...validators: FieldValidator<unknown>[]): Validator {
   return new Validator(validators);
+}
+
+export function minSize(min: number, message?: string): FieldValidator<unknown> {
+  return {
+    metadata: { minSize: min },
+    validate(field, value) {
+      if (!Array.isArray(value) || value.length < min) {
+        return {
+          field,
+          rule: 'minSize',
+          message: message ?? `${field} must have at least ${min} item(s)`,
+        };
+      }
+      return null;
+    },
+  };
+}
+
+export function maxSize(max: number, message?: string): FieldValidator<unknown> {
+  return {
+    metadata: { maxSize: max },
+    validate(field, value) {
+      if (!Array.isArray(value) || value.length > max) {
+        return {
+          field,
+          rule: 'maxSize',
+          message: message ?? `${field} must have at most ${max} item(s)`,
+        };
+      }
+      return null;
+    },
+  };
 }
 
 /**
@@ -27,6 +144,24 @@ export function metadata(meta: FieldMetadata): FieldValidator<unknown> {
       return null;
     },
   };
+}
+
+export function transform<T = unknown>(
+  fn: (value: T, data: Record<string, unknown>) => T,
+  mode: TransformMode = 'before',
+): FieldValidator<T> {
+  return {
+    metadata: { transform: mode },
+    transform: fn,
+    transformMode: mode,
+    validate() {
+      return null;
+    },
+  };
+}
+
+export function trim(): FieldValidator<string> {
+  return transform<string>((value) => (typeof value === 'string' ? value.trim() : value), 'before');
 }
 
 export function required(message?: string): FieldValidator<unknown> {

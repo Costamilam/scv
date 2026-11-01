@@ -11,24 +11,19 @@ export class Validator {
   readonly #fields: Record<string, Validator> | null;
   #listItemValidator: Validator | null;
   #subgroupValidator: Validator | null;
-  #ownMeta: FieldMetadata;
 
-  constructor(rules: FieldValidator<unknown>[], fields?: Record<string, Validator>) {
+  constructor(
+    rules: FieldValidator<unknown>[] = [],
+    fields?: Record<string, Validator>,
+    options?: {
+      listItemValidator?: Validator | null;
+      subgroupValidator?: Validator | null;
+    },
+  ) {
     this.#rules = rules;
     this.#fields = fields ?? null;
-    this.#ownMeta = {};
-    this.#listItemValidator = null;
-    this.#subgroupValidator = null;
-
-    // Extract child validators from list/subgroup rules for validateAt navigation
-    for (const rule of rules) {
-      if ('_itemValidator' in rule && rule._itemValidator instanceof Validator) {
-        this.#listItemValidator = rule._itemValidator as Validator;
-      }
-      if ('_schema' in rule && rule._schema instanceof Validator) {
-        this.#subgroupValidator = rule._schema as Validator;
-      }
-    }
+    this.#listItemValidator = options?.listItemValidator ?? null;
+    this.#subgroupValidator = options?.subgroupValidator ?? null;
   }
 
   /**
@@ -38,28 +33,27 @@ export class Validator {
    */
   get meta(): FieldMetadata {
     const result: FieldMetadata = {};
+
     if (this.#fields) {
+      const fieldsMeta: FieldMetadata = {};
       for (const key in this.#fields) {
-        result[key] = this.#fields[key].meta;
+        fieldsMeta[key] = this.#fields[key].meta;
+      }
+      result.fields = fieldsMeta;
+    }
+
+    if (this.#listItemValidator) {
+      result.of = this.#listItemValidator.meta;
+    }
+
+    for (const rule of this.#rules) {
+      const nextMeta = rule instanceof Validator ? rule.meta : 'metadata' in rule && typeof rule.metadata !== 'function' ? rule.metadata : null;
+      if (nextMeta) {
+        Object.assign(result, nextMeta);
       }
     }
-    for (const rule of this.#rules) {
-      Object.assign(result, rule.metadata);
-    }
-    Object.assign(result, this.#ownMeta);
-    return result;
-  }
 
-  /**
-   * Override or add metadata entries. Returns `this` for chaining.
-   *
-   * @example
-   * const schema = group({ age: field(number()) }).metadata({ version: 2 });
-   * field(string()).metadata({ label: 'Full Name', required: false });
-   */
-  metadata(overrides: FieldMetadata): this {
-    Object.assign(this.#ownMeta, overrides);
-    return this;
+    return result;
   }
 
   /** @internal Runs this validator's rules as a field-level check. */
@@ -68,11 +62,91 @@ export class Validator {
     value: unknown,
     parentData: Record<string, unknown>,
   ): ValidationError | ValidationError[] | null {
+    let currentValue = value;
+
     for (const rule of this.#rules) {
-      const error = rule.validate(fieldName, value, parentData);
-      if (error !== null) return error;
+      const transform = rule.transform;
+      const mode = rule.transformMode ?? 'before';
+
+      if (typeof transform === 'function' && mode === 'before') {
+        const nextValue = transform(currentValue as never, parentData);
+        currentValue = nextValue;
+
+        if (parentData && typeof fieldName === 'string' && Object.prototype.hasOwnProperty.call(parentData, fieldName)) {
+          parentData[fieldName] = nextValue;
+        }
+      }
     }
-    return null;
+
+    const errors: ValidationError[] = [];
+
+    for (const rule of this.#rules) {
+      const error = rule.validate(fieldName, currentValue, parentData);
+      if (error !== null) {
+        if (Array.isArray(error)) errors.push(...error);
+        else errors.push(error);
+      }
+    }
+
+    if (errors.length === 0) {
+      for (const rule of this.#rules) {
+        const transform = rule.transform;
+        const mode = rule.transformMode ?? 'before';
+
+        if (typeof transform === 'function' && mode === 'after') {
+          const nextValue = transform(currentValue as never, parentData);
+          currentValue = nextValue;
+
+          if (parentData && typeof fieldName === 'string' && Object.prototype.hasOwnProperty.call(parentData, fieldName)) {
+            parentData[fieldName] = nextValue;
+          }
+        }
+      }
+    }
+
+    if (this.#subgroupValidator instanceof Validator) {
+      if (currentValue !== null && currentValue !== undefined && typeof currentValue === 'object' && !Array.isArray(currentValue)) {
+        const result = this.#subgroupValidator.validate(currentValue as Record<string, unknown>);
+        if (!result.valid) {
+          for (const error of result.errors) {
+            errors.push({ ...error, field: `${fieldName}.${error.field}` });
+          }
+        }
+      }
+    }
+
+    if (this.#listItemValidator instanceof Validator) {
+      if (Array.isArray(currentValue)) {
+        for (let i = 0; i < currentValue.length; i++) {
+          const itemError = this.#listItemValidator._runRules(
+            `${fieldName}[${i}]`,
+            currentValue[i],
+            currentValue as unknown as Record<string, unknown>,
+          );
+          if (itemError !== null) {
+            if (Array.isArray(itemError)) errors.push(...itemError);
+            else errors.push(itemError);
+          }
+        }
+      }
+    }
+
+    if (this.#fields) {
+      if (currentValue !== null && currentValue !== undefined && typeof currentValue === 'object' && !Array.isArray(currentValue)) {
+        for (const key in this.#fields) {
+          const fieldValidator = this.#fields[key];
+          const childValue = (currentValue as Record<string, unknown>)[key];
+          const childError = fieldValidator._runRules(key, childValue, currentValue as Record<string, unknown>);
+          if (childError !== null) {
+            if (Array.isArray(childError)) errors.push(...childError);
+            else errors.push(childError);
+          }
+        }
+      }
+    }
+
+    if (errors.length === 0) return null;
+    return errors.length === 1 ? errors[0] : errors;
   }
 
   /**
@@ -82,14 +156,53 @@ export class Validator {
    * const result = schema.validate(data);
    * const result = schema.validate(data, { stopOnFirstError: true });
    */
-  validate(data: Record<string, unknown>, options?: ValidateOptions): ValidationResult {
+  validate(
+    data: Record<string, unknown>,
+    options?: ValidateOptions,
+  ): ValidationResult;
+  validate(
+    value: unknown,
+  ): ValidationResult;
+  validate(
+    fieldName: string,
+    value: unknown,
+    parentData: Record<string, unknown>,
+  ): ValidationError | ValidationError[] | null;
+  validate(
+    dataOrField: Record<string, unknown> | unknown | string,
+    valueOrOptions?: unknown | ValidateOptions,
+    parentData?: Record<string, unknown>,
+  ): ValidationResult | ValidationError | ValidationError[] | null {
+    if (typeof dataOrField === 'string') {
+      const fieldName = dataOrField;
+      const value = valueOrOptions as unknown;
+      const parent = parentData ?? {};
+      return this._runRules(fieldName, value, parent);
+    }
+
+    const value = dataOrField as unknown;
+    const options = valueOrOptions as ValidateOptions | undefined;
+
+    if (!this.#fields && this.#rules.length > 0) {
+      const error = this._runRules('value', value, (value && typeof value === 'object' ? value : {}) as Record<string, unknown>);
+      const list = Array.isArray(error) ? error : error ? [error] : [];
+      return { valid: list.length === 0, errors: list };
+    }
+
+    if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.keys(value as object).length) {
+      const error = this._runRules('value', value, {});
+      const list = Array.isArray(error) ? error : error ? [error] : [];
+      return { valid: list.length === 0, errors: list };
+    }
+
+    const data = value as Record<string, unknown>;
     const errors: ValidationError[] = [];
 
     if (this.#fields) {
       for (const key in this.#fields) {
         const fieldValidator = this.#fields[key];
-        const value = data[key];
-        const error = fieldValidator._runRules(key, value, data);
+        const fieldValue = data[key];
+        const error = fieldValidator._runRules(key, fieldValue, data);
         if (error !== null) {
           if (Array.isArray(error)) errors.push(...error);
           else errors.push(error);
@@ -164,11 +277,9 @@ export class Validator {
     const isIdx = /^\d+$/.test(seg);
 
     if (isIdx) {
-      // Navigate into an array index
       const idx = parseInt(seg, 10);
       const array = data as unknown[];
       const itemData = array[idx];
-      // The list item validator may itself wrap a subgroup (list of objects)
       const itemFieldValidator = this.#listItemValidator ?? this;
       const nextValidator = itemFieldValidator.#subgroupValidator ?? itemFieldValidator;
       return nextValidator.#navigate(rest, itemData);
@@ -178,7 +289,6 @@ export class Validator {
     if (!fieldValidator) return { validator: this, data };
 
     const fieldData = (data as Record<string, unknown>)[seg];
-    // Navigate into the subgroup if present; otherwise stay at field level (list fields, etc.)
     const nextValidator = fieldValidator.#subgroupValidator ?? fieldValidator;
 
     if (rest.length === 0) {

@@ -14,7 +14,9 @@
   },
   "scripts": {
     "build": "vite build && tsc --emitDeclarationOnly",
-    "run": "npm run build && node dist/index.js"
+    "start": "vite build --watch & tsc --emitDeclarationOnly --watch",
+    "do": "node dist/index.js",
+    "exec": "npm run build && node dist/index.js"
   },
   "dependencies": {
     "@packages/core": "workspace:*"

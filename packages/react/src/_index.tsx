@@ -23,3 +23,21 @@
 // // parar no primeiro campo com erro
 // const result2 = schema.validate({ name: '', age: 5 }, { stopOnFirstError: true });
 // console.log(result2);
+
+// // metadata agregado por campo
+// console.log(schema.meta);
+// // {
+// //   name: { required: true, string: true, minLength: 2 },
+// //   age: { required: true, number: true, more: 0 },
+// //   address: { required: true, subgroup: true },
+// //   tags: { required: true, list: true }
+// // }
+// schema.metadata({ foo: 'bar' });
+// console.log(schema.meta);
+// // {
+// //   name: { required: true, string: true, minLength: 2 },
+// //   age: { required: true, number: true, more: 0 },
+// //   address: { required: true, subgroup: true },
+// //   tags: { required: true, list: true },
+// //   foo: 'bar'
+// // }

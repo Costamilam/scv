@@ -1,8 +1,8 @@
 import { Validator } from './validator.js';
 
 /**
- * Creates a group validation schema for an object type.
- * Each field must be a `Validator` created with `field()`.
+ * Creates a validation schema for an object. It also works as the nested schema
+ * used by `field(group(...))`.
  *
  * @example
  * const schema = group<User>({
@@ -10,11 +10,18 @@ import { Validator } from './validator.js';
  *   age:  field(required(), number(), min(0)),
  * });
  *
- * const result = schema.validate(data);
- * const result = schema.validateAt('name', data);
+ * const address = group({
+ *   street: field(required(), string()),
+ *   city: field(required(), string()),
+ * });
+ *
+ * const form = group({
+ *   address: field(required(), address),
+ * });
  */
 export function group<T extends Record<string, unknown> = Record<string, unknown>>(
-  fields: { [K in keyof T]?: Validator },
+  fields: { [K in keyof T]?: Validator } | Validator,
 ): Validator {
+  if (fields instanceof Validator) return fields;
   return new Validator([], fields as Record<string, Validator>);
 }

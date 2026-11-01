@@ -16,8 +16,12 @@ export type ValidateOptions = {
 
 export type FieldMetadata = Record<string, unknown>;
 
+export type TransformMode = 'before' | 'after';
+
 export type FieldValidator<T = unknown> = {
-  metadata: FieldMetadata;
+  metadata?: FieldMetadata;
+  transform?: (value: T, data: Record<string, unknown>) => T;
+  transformMode?: TransformMode;
   /**
    * @param data - The full parent object being validated. Use for cross-field validation.
    */
