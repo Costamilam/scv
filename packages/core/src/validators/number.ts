@@ -3,7 +3,7 @@ import type { FieldValidator } from '../types.js';
 export function number(message?: string): FieldValidator<unknown> {
   return {
     metadata: { number: true },
-    validate(field, value) {
+    async validate(field, value) {
       if (typeof value !== 'number' || Number.isNaN(value)) {
         return { field, rule: 'number', message: message ?? `${field} must be a valid number` };
       }
@@ -15,7 +15,7 @@ export function number(message?: string): FieldValidator<unknown> {
 export function integer(message?: string): FieldValidator<unknown> {
   return {
     metadata: { integer: true },
-    validate(field, value) {
+    async validate(field, value) {
       if (typeof value !== 'number' || !Number.isInteger(value)) {
         return { field, rule: 'integer', message: message ?? `${field} must be an integer` };
       }
@@ -28,7 +28,7 @@ export function integer(message?: string): FieldValidator<unknown> {
 export function min(minimum: number, message?: string): FieldValidator<unknown> {
   return {
     metadata: { min: minimum },
-    validate(field, value) {
+    async validate(field, value) {
       if (typeof value !== 'number' || value < minimum) {
         return {
           field,
@@ -45,7 +45,7 @@ export function min(minimum: number, message?: string): FieldValidator<unknown> 
 export function max(maximum: number, message?: string): FieldValidator<unknown> {
   return {
     metadata: { max: maximum },
-    validate(field, value) {
+    async validate(field, value) {
       if (typeof value !== 'number' || value > maximum) {
         return {
           field,
@@ -62,7 +62,7 @@ export function max(maximum: number, message?: string): FieldValidator<unknown> 
 export function more(than: number, message?: string): FieldValidator<unknown> {
   return {
     metadata: { more: than },
-    validate(field, value) {
+    async validate(field, value) {
       if (typeof value !== 'number' || value <= than) {
         return {
           field,
@@ -79,7 +79,7 @@ export function more(than: number, message?: string): FieldValidator<unknown> {
 export function less(than: number, message?: string): FieldValidator<unknown> {
   return {
     metadata: { less: than },
-    validate(field, value) {
+    async validate(field, value) {
       if (typeof value !== 'number' || value >= than) {
         return {
           field,
@@ -95,7 +95,7 @@ export function less(than: number, message?: string): FieldValidator<unknown> {
 export function positive(message?: string): FieldValidator<unknown> {
   return {
     metadata: { positive: true },
-    validate(field, value) {
+    async validate(field, value) {
       if (typeof value !== 'number' || value <= 0) {
         return { field, rule: 'positive', message: message ?? `${field} must be a positive number` };
       }
@@ -107,7 +107,7 @@ export function positive(message?: string): FieldValidator<unknown> {
 export function negative(message?: string): FieldValidator<unknown> {
   return {
     metadata: { negative: true },
-    validate(field, value) {
+    async validate(field, value) {
       if (typeof value !== 'number' || value >= 0) {
         return { field, rule: 'negative', message: message ?? `${field} must be a negative number` };
       }

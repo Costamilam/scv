@@ -1,20 +1,33 @@
-import { group, required, string, minLength, number, more, field, list, metadata, minSize, maxSize } from '@packages/core';
+import {
+    group, required, string, minLength, number, more, field, list, metadata, minSize, maxSize,
+    boolean, omit, oneOf, toBoolean, toNumber, transform, trim, truncate, when,
+} from '@packages/core';
 
 const schema = field(
     metadata({ as: 'form' }),
     required(),
-    group<{ name: string; age: number; address: { street: string; city: string }, tags: string[] }>({
+    omit(),
+    group<{ name: string; age: number; active: boolean; address: { street: string; city: string }, tags: string[] }>({
         name: field(
             metadata({ label: 'Nome' }),
             required(),
             string(),
-            minLength(2)
+            minLength(2),
+            trim(),
+            transform((value: string, context) => context.preserveWhitespace === true ? value : value.replace(/\s+/g, ' '), { normalizeWhitespace: 'before' })
         ),
         age: field(
             metadata({ label: 'Idade' }),
             required(),
+            toNumber(),
             number(),
             more(0)
+        ),
+        active: field(
+            metadata({ label: 'Ativo' }),
+            required(),
+            toBoolean(),
+            boolean(),
         ),
         address: field(
             required(),
@@ -35,6 +48,7 @@ const schema = field(
         ),
         tags: field(
             required(),
+            truncate(),
             list(
                 field(
                     metadata({ label: 'Tag' }),
@@ -48,6 +62,20 @@ const schema = field(
         )
     })
 );
+
+const roleSchema = group({
+    status: field(when(
+        (_value, _data, context) => context.userRole === 'adm',
+        oneOf(['draft', 'published']),
+        oneOf(['draft']),
+    )),
+});
+
+async function runDemo() {
+console.log(await roleSchema.validate(
+    { status: 'published' },
+    { context: { userRole: 'adm' } },
+));
 
 console.log(schema.meta);
 // {
@@ -66,17 +94,20 @@ console.log(list(group<{ name: string }>({ name: field(required(), string(), met
 // { list: true, maxSize: 2, label: 'Names', of: { fields: { name: { label: 'Name', required: true, string: true } } } }
 
 // validate está dentro do schema
-const result1 = schema.validate({ name: '', age: 5, address: { street: 'Main St', city: '' }, tags: ['hello', '1', '', undefined, null] });
+const result1 = await schema.validate({ name: '', age: 5, active: 'on', internal: 'remove-me', address: { street: 'Main St', city: '' }, tags: ['hello', '1', '', undefined, null] });
 console.log(result1);
 
 // parar no primeiro campo com erro
-const result2 = schema.validate({ name: '', age: 5 }, { stopOnFirstError: true });
+const result2 = await schema.validate({ name: '', age: 5, active: 'off' }, { stopOnFirstError: true });
 console.log(result2);
 
 // listas
-const result3 = list(field(required(), string()), maxSize(2)).validate(['hello', '', 'world']);
+const result3 = await list(field(required(), string()), maxSize(2)).validate(['hello', '', 'world']);
 console.log(result3);
 
 // Válido
-const result4 = schema.validate({ name: 'Guilherme', age: 26, address: { street: 'Main St', city: 'Flores da Cunha' }, tags: ['hello', 'world'] });
+const result4 = await schema.validate({ name: ' Guilherme ', age: '26', active: '1', internal: 'remove-me', address: { street: 'Main St', city: 'Flores da Cunha' }, tags: ['hello', 'world'] });
 console.log(result4);
+}
+
+void runDemo();

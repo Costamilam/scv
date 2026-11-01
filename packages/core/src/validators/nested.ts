@@ -18,8 +18,8 @@ export type ListRule = FieldValidator<unknown> & { _itemValidator: Validator };
  * items: field(required(), list(field(subgroup(itemSchema))))
  */
 export function list(
-  itemValidator: Validator | FieldValidator<unknown>,
-  ...rules: FieldValidator<unknown>[]
+  itemValidator: Validator | FieldValidator<any>,
+  ...rules: FieldValidator<any>[]
 ): Validator {
   const normalizedItemValidator = itemValidator instanceof Validator ? itemValidator : field(itemValidator);
 
@@ -27,7 +27,7 @@ export function list(
     [
       {
         metadata: { list: true },
-        validate(fieldName, value) {
+        async validate(fieldName, value) {
           if (!Array.isArray(value)) {
             return { field: fieldName, rule: 'list', message: `${fieldName} must be an array` };
           }
