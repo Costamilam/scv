@@ -111,7 +111,10 @@ export function when(
  * field(required(), number(), number.min(0)).meta({ label: 'Age' })
  */
 export function field(...validators: (FieldValidator<any> | Validator)[]): Validator {
-  const rules = validators.map((validator): FieldValidator<unknown> => {
+  const subgroupValidator = validators.find(
+    (validator): validator is Validator => validator instanceof Validator && validator._hasFields(),
+  );
+  const rules = validators.filter((validator) => validator !== subgroupValidator).map((validator): FieldValidator<unknown> => {
     if (!(validator instanceof Validator)) return validator;
 
     return {
@@ -135,7 +138,7 @@ export function field(...validators: (FieldValidator<any> | Validator)[]): Valid
     };
   });
 
-  return new Validator(rules);
+  return new Validator(rules, undefined, { subgroupValidator });
 }
 
 /**

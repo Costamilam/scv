@@ -36,6 +36,10 @@ export class Validator {
   get meta(): FieldMetadata {
     const result: FieldMetadata = {};
 
+    if (this.#subgroupValidator) {
+      Object.assign(result, this.#subgroupValidator.meta);
+    }
+
     if (this.#fields) {
       const fieldsMeta: FieldMetadata = {};
       for (const key in this.#fields) {
@@ -56,6 +60,11 @@ export class Validator {
     }
 
     return result;
+  }
+
+  /** @internal Identifies a group schema when composing field validators. */
+  _hasFields(): boolean {
+    return this.#fields !== null;
   }
 
   /** @internal Runs this validator's rules as a field-level check. */
@@ -116,12 +125,23 @@ export class Validator {
 
     if (this.#subgroupValidator instanceof Validator) {
       if (currentValue !== null && currentValue !== undefined && typeof currentValue === 'object' && !Array.isArray(currentValue)) {
-        const result = await this.#subgroupValidator.validate(currentValue as Record<string, unknown>, { context: validationContext });
-        currentValue = result.value;
+        const subgroupValue = { value: currentValue };
+        const subgroupError = await this.#subgroupValidator._runRules(
+          fieldName,
+          currentValue,
+          parentData,
+          subgroupValue,
+          false,
+          rootSchemaMetadata,
+          validationContext,
+        );
+        currentValue = subgroupValue.value;
         if (writeToParent) writeTransformedValue(parentData, fieldName, currentValue);
-        if (!result.isValid) {
-          for (const error of result.errors) {
-            errors.push({ ...error, field: `${fieldName}.${error.field}` });
+        if (subgroupError !== null) {
+          const subgroupErrors = Array.isArray(subgroupError) ? subgroupError : [subgroupError];
+          for (const error of subgroupErrors) {
+            const isAlreadyPrefixed = error.field === fieldName || error.field.startsWith(`${fieldName}.`);
+            errors.push({ ...error, field: isAlreadyPrefixed ? error.field : `${fieldName}.${error.field}` });
           }
         }
       }

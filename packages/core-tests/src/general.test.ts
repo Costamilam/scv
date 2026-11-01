@@ -1,0 +1,71 @@
+import { field, merge, meta, oneOf, replace, required, rules, string, test } from '@packages/core';
+import { describe, expect, it } from 'vitest';
+
+describe('general rules and builders', () => {
+  it.each([null, undefined, ''])('required rejects %s', async (value) => {
+    const result = await field(required()).validate(value);
+    expect(result.isValid).toBe(false);
+    expect(result.errors).toEqual([{ field: 'value', rule: 'required', message: 'value is required' }]);
+  });
+
+  it('allows non-empty values and custom required messages', async () => {
+    const result = await field(required('Enter a value')).validate(0);
+    expect(result).toMatchObject({ isValid: true, errors: [], value: 0 });
+
+    const missing = await field(required('Enter a value')).validate('');
+    expect(missing.errors[0]?.message).toBe('Enter a value');
+  });
+
+  it('attaches metadata without creating a validation error', async () => {
+    const schema = field(meta({ label: 'Display name', custom: true }), string());
+    expect(schema.meta).toMatchObject({ label: 'Display name', custom: true, string: true });
+    await expect(schema.validate('Ada')).resolves.toMatchObject({ isValid: true, errors: [] });
+  });
+
+  it('validates fixed and dynamic oneOf values, including async option callbacks', async () => {
+    await expect(field(oneOf(['red', 'blue'])).validate('red')).resolves.toMatchObject({ isValid: true });
+
+    const invalid = await field(oneOf(['red', 'blue'])).validate('green');
+    expect(invalid.errors[0]).toEqual({
+      field: 'value',
+      rule: 'oneOf',
+      message: 'value must be one of: red, blue',
+    });
+
+    const dynamic = field(oneOf(async (_value, _data, context) => {
+      await Promise.resolve();
+      return context.isAdmin ? ['standard', 'admin'] : ['standard'];
+    }));
+    await expect(dynamic.validate('admin', { context: { isAdmin: true } })).resolves.toMatchObject({ isValid: true });
+    await expect(dynamic.validate('admin', { context: { isAdmin: false } })).resolves.toMatchObject({ isValid: false });
+  });
+
+  it('supports all documented test callback outcomes', async () => {
+    await expect(field(test(() => true)).validate('x')).resolves.toMatchObject({ isValid: true });
+    await expect(field(test(() => null)).validate('x')).resolves.toMatchObject({ isValid: true });
+    await expect(field(test(() => undefined)).validate('x')).resolves.toMatchObject({ isValid: true });
+    await expect(field(test(() => false, 'Rejected')).validate('x')).resolves.toMatchObject({
+      isValid: false,
+      errors: [{ field: 'value', rule: 'test', message: 'Rejected' }],
+    });
+    await expect(field(test(() => 'Specific reason')).validate('x')).resolves.toMatchObject({
+      errors: [{ field: 'value', rule: 'test', message: 'Specific reason' }],
+    });
+  });
+
+  it('awaits asynchronous test callbacks and supplies data and context', async () => {
+    const validator = field(test(async (value, data, context) => {
+      await Promise.resolve();
+      return value === data.confirmed && context.allowed === true;
+    }));
+    const result = await validator.validate('answer', 'same', { confirmed: 'same' }, { context: { allowed: true } });
+    expect(result.isValid).toBe(true);
+  });
+
+  it('returns reusable rule arrays and explicit branch descriptors', () => {
+    const shared = rules(required(), string());
+    expect(shared).toHaveLength(2);
+    expect(merge(...shared)).toEqual({ mode: 'merge', validators: shared });
+    expect(replace(...shared)).toEqual({ mode: 'replace', validators: shared });
+  });
+});

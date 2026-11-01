@@ -38,7 +38,7 @@ export function cloneValue<T>(value: T, seen = new WeakMap<object, unknown>()): 
   }
 
   if (ArrayBuffer.isView(value)) {
-    const buffer = cloneValue(value.buffer);
+    const buffer = cloneValue(value.buffer, seen);
     const copy = value instanceof DataView
       ? new DataView(buffer, value.byteOffset, value.byteLength)
       : new (value.constructor as new (buffer: ArrayBufferLike, offset: number, length: number) => ArrayBufferView)(

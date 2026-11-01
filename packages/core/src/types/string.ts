@@ -46,10 +46,11 @@ function validateMaxLength(max: number, message?: string): FieldValidator<unknow
 }
 
 function validatePattern(regex: RegExp, message?: string): FieldValidator<unknown> {
+  const stableRegex = new RegExp(regex.source, regex.flags.replace(/[gy]/g, ''));
   return {
     metadata: { pattern: regex.source },
     async validate(field, value) {
-      if (typeof value !== 'string' || !regex.test(value)) {
+      if (typeof value !== 'string' || !stableRegex.test(value)) {
         return {
           field,
           rule: 'pattern',
