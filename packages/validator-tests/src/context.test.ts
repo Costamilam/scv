@@ -1,4 +1,4 @@
-import { field, group, meta, oneOf, test, transform, when } from '@packages/core';
+import { field, group, meta, oneOf, test, transform, when } from '@packages/validator';
 import { describe, expect, it } from 'vitest';
 
 describe('validation context', () => {

@@ -8,9 +8,9 @@ importers:
 
   .:
     dependencies:
-      core:
-        specifier: link:packages/core
-        version: link:packages/core
+      validator:
+        specifier: link:packages/validator
+        version: link:packages/validator
     devDependencies:
       '@types/node':
         specifier: ^25.9.3
@@ -19,43 +19,11 @@ importers:
         specifier: ^5.0.0
         version: 5.9.3
 
-  packages/core:
-    devDependencies:
-      vite:
-        specifier: ^5.4.21
-        version: 5.4.21(@types/node@25.9.3)
-
-  packages/core-demos:
-    dependencies:
-      '@packages/core':
-        specifier: workspace:*
-        version: link:../core
-    devDependencies:
-      tsx:
-        specifier: ^4.19.2
-        version: 4.23.15
-      typescript:
-        specifier: ^5.0.0
-        version: 5.9.3
-
-  packages/core-tests:
-    dependencies:
-      '@packages/core':
-        specifier: workspace:*
-        version: link:../core
-    devDependencies:
-      typescript:
-        specifier: ^5.0.0
-        version: 5.9.3
-      vitest:
-        specifier: ^2.1.9
-        version: 2.1.9(@types/node@25.9.3)
-
   packages/react:
     dependencies:
-      '@packages/core':
+      '@packages/validator':
         specifier: workspace:*
-        version: link:../core
+        version: link:../validator
       react-dom:
         specifier: ^18.0.0 || ^19.0.0
         version: 19.2.7(react@18.3.1)
@@ -69,6 +37,38 @@ importers:
       vite:
         specifier: ^5.4.21
         version: 5.4.21(@types/node@25.9.3)
+
+  packages/validator:
+    devDependencies:
+      vite:
+        specifier: ^5.4.21
+        version: 5.4.21(@types/node@25.9.3)
+
+  packages/validator-demos:
+    dependencies:
+      '@packages/validator':
+        specifier: workspace:*
+        version: link:../validator
+    devDependencies:
+      tsx:
+        specifier: ^4.19.2
+        version: 4.23.15
+      typescript:
+        specifier: ^5.0.0
+        version: 5.9.3
+
+  packages/validator-tests:
+    dependencies:
+      '@packages/validator':
+        specifier: workspace:*
+        version: link:../validator
+    devDependencies:
+      typescript:
+        specifier: ^5.0.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.9
+        version: 2.1.9(@types/node@25.9.3)
 
 packages:
 

@@ -1,4 +1,4 @@
-import { field, number } from '@packages/core';
+import { field, number } from '@packages/validator';
 
 /**
  * Number demos cover primitive validation, parsing, integer checks, inclusive

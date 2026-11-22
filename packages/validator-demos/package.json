@@ -1,0 +1,20 @@
+{
+  "name": "@packages/validator-demos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm --filter @packages/validator build && tsc --project tsconfig.json",
+    "start": "pnpm --filter @packages/validator start && tsc --project tsconfig.json --watch",
+    "dev": "pnpm --filter @packages/validator build && tsx watch src/index.ts",
+    "all": "pnpm run build && node dist/index.js",
+    "one": "pnpm run build && tsx scripts/run-one.ts"
+  },
+  "dependencies": {
+    "@packages/validator": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2",
+    "typescript": "^5.0.0"
+  }
+}

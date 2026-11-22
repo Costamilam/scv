@@ -1,4 +1,4 @@
-import { boolean, field } from '@packages/core';
+import { boolean, field } from '@packages/validator';
 import { describe, expect, it } from 'vitest';
 
 describe('boolean namespace', () => {

@@ -1,4 +1,4 @@
-import { field, string, transform } from '@packages/core';
+import { field, string, transform } from '@packages/validator';
 
 /**
  * Transform demos explain the default before-validation stage, explicit after

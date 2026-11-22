@@ -2,12 +2,17 @@
   "name": "validator-control-monorepo",
   "private": true,
   "scripts": {
-    "build": "pnpm --filter @packages/core build && pnpm --filter @packages/react build && pnpm --filter @packages/core-demos build",
-    "start": "pnpm --filter @packages/core start & pnpm --filter @packages/react start & wait",
-    "build:core": "pnpm --filter @packages/core build",
-    "start:core": "pnpm --filter @packages/core start",
-    "test": "pnpm --filter @packages/core-tests test",
-    "test:watch": "pnpm --filter @packages/core-tests start",
+    "build": "pnpm --filter @packages/validator build && pnpm --filter @packages/react build && pnpm --filter @packages/validator-demos build && pnpm --filter @packages/validator-tests build",
+    "start": "pnpm --filter @packages/validator start & pnpm --filter @packages/react start & wait",
+    "build:validator": "pnpm --filter @packages/validator build",
+    "start:validator": "pnpm --filter @packages/validator start",
+    "build:validator-demos": "pnpm --filter @packages/validator-demos build",
+    "run:validator-demos": "pnpm --filter @packages/validator-demos all",
+    "dev:validator-demos": "pnpm --filter @packages/validator-demos dev",
+    "run:validator-demo": "pnpm --filter @packages/validator-demos one --",
+    "build:validator-tests": "pnpm --filter @packages/validator-tests build",
+    "test": "pnpm --filter @packages/validator-tests test",
+    "test:watch": "pnpm --filter @packages/validator-tests start",
     "build:react": "pnpm --filter @packages/react build",
     "start:react": "pnpm --filter @packages/react start",
     "__dev": "pnpm --filter ./packages/* run dev"
@@ -17,6 +22,6 @@
     "typescript": "^5.0.0"
   },
   "dependencies": {
-    "core": "link:packages/core"
+    "validator": "link:packages/validator"
   }
 }

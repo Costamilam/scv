@@ -1,4 +1,4 @@
-import { boolean, field } from '@packages/core';
+import { boolean, field } from '@packages/validator';
 
 /**
  * Boolean demos show strict boolean validation and parsing of common form

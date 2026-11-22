@@ -1,4 +1,4 @@
-import { field, group, meta, required, string, test, Validator } from '@packages/core';
+import { field, group, meta, required, string, test, Validator } from '@packages/validator';
 import { describe, expect, it } from 'vitest';
 
 describe('group namespace and Validator', () => {

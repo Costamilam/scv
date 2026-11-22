@@ -1,4 +1,4 @@
-import { field, string } from '@packages/core';
+import { field, string } from '@packages/validator';
 
 /**
  * String demos cover type checking, length bounds, regular expressions, email

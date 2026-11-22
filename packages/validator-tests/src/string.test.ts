@@ -1,4 +1,4 @@
-import { field, string } from '@packages/core';
+import { field, string } from '@packages/validator';
 import { describe, expect, it } from 'vitest';
 
 describe('string namespace', () => {

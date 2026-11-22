@@ -1,4 +1,4 @@
-import { field, merge, meta, oneOf, replace, required, rules, string, test } from '@packages/core';
+import { field, merge, meta, oneOf, replace, required, rules, string, test } from '@packages/validator';
 import { describe, expect, it } from 'vitest';
 
 describe('general rules and builders', () => {

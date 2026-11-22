@@ -1,6 +1,6 @@
 import {
     group, required, string, number, boolean, field, list, meta, oneOf, transform, when,
-} from '@packages/core';
+} from '@packages/validator';
 
 const schema = field(
     meta({ as: 'form' }),

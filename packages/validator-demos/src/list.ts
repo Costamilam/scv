@@ -1,4 +1,4 @@
-import { field, list, required, string } from '@packages/core';
+import { field, list, required, string } from '@packages/validator';
 
 /**
  * List demos cover item schemas, minimum and maximum lengths, and truncation.

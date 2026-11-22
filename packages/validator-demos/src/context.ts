@@ -1,4 +1,4 @@
-import { field, group, oneOf, string, test, transform, when } from '@packages/core';
+import { field, group, oneOf, string, test, transform, when } from '@packages/validator';
 
 /**
  * Context demos show how values passed to validate() are available to when,

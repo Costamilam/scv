@@ -1,4 +1,4 @@
-import { field, list, required, string } from '@packages/core';
+import { field, list, required, string } from '@packages/validator';
 import { describe, expect, it } from 'vitest';
 
 describe('list namespace', () => {

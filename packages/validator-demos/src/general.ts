@@ -9,7 +9,7 @@ import {
   string,
   test,
   when,
-} from '@packages/core';
+} from '@packages/validator';
 
 /**
  * General demos cover field composition, required values, metadata, oneOf, custom

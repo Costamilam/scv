@@ -1,4 +1,4 @@
-## ✅ Resumo do pacote core
+## ✅ Resumo do pacote validator
 
 O pacote em `index.ts` é uma biblioteca de validação estrutural para objetos e campos, com foco em esquemas declarativos. Ela permite definir regras para cada propriedade de um objeto, validar o conjunto completo e também validar um campo específico por caminho (como `address.street` ou `items.0.name`).
 

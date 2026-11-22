@@ -1,5 +1,5 @@
 {
-  "name": "@packages/core",
+  "name": "@packages/validator",
   "version": "1.0.0",
   "type": "module",
   "main": "./dist/index.cjs",

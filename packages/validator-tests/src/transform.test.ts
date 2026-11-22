@@ -1,4 +1,4 @@
-import { field, group, string, test, transform } from '@packages/core';
+import { field, group, string, test, transform } from '@packages/validator';
 import { describe, expect, it } from 'vitest';
 
 describe('transform API', () => {

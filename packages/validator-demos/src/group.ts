@@ -1,4 +1,4 @@
-import { field, group, meta, required, string } from '@packages/core';
+import { field, group, meta, required, string } from '@packages/validator';
 
 /**
  * Group demos show object schemas, nested groups, schema metadata, explicit
