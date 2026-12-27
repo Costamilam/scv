@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Field lifecycle | Control Lab</title>
+  </head>
+  <body data-demo="validation">
+    <main>
+      <header class="page-heading">
+        <div><p class="eyebrow">Control / 02</p><h1>Field lifecycle</h1></div>
+        <p class="heading-note">Inspect errors, touched state, and changed state as fields are edited.</p>
+      </header>
+      <div class="workspace">
+        <section class="panel">
+          <div class="panel-header"><h2>Shipping address</h2></div>
+          <div class="panel-body">
+            <form id="address-form">
+              <div class="field"><label for="street">Street</label><input id="street" name="address.street" autocomplete="address-line1" /><small class="error" data-error="address.street"></small></div>
+              <div class="field"><label for="city">City</label><input id="city" name="address.city" autocomplete="address-level2" /><small class="error" data-error="address.city"></small></div>
+              <div class="field"><label for="postal">Postal code</label><input id="postal" name="address.postalCode" autocomplete="postal-code" /><small class="error" data-error="address.postalCode"></small></div>
+              <div class="actions"><button type="submit">Validate address</button></div>
+              <p class="status" id="status" aria-live="polite">Start editing to see field state</p>
+            </form>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-header"><h2>Field state</h2></div>
+          <div class="panel-body"><div class="state-list" id="field-states"></div><pre id="snapshot"></pre></div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/demos/validation.ts"></script>
+  </body>
+</html>

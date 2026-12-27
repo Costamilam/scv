@@ -1,6 +1,7 @@
 import { Validator } from './validator.js';
 import type { FieldValidator } from './types.js';
 import { field, transform } from './general.js';
+import { displayFieldName } from './utils/value.js';
 
 export type SubgroupRule = FieldValidator<unknown> & { _schema: Validator };
 export type ListRule = FieldValidator<unknown> & { _itemValidator: Validator };
@@ -28,7 +29,7 @@ export function list(
         metadata: { list: true },
         async validate(fieldName, value) {
           if (!Array.isArray(value)) {
-            return { field: fieldName, rule: 'list', message: `${fieldName} must be an array` };
+            return { field: fieldName, rule: 'list', message: `${displayFieldName(fieldName)} must be an array` };
           }
           return null;
         },
@@ -44,8 +45,9 @@ function minSize(min: number, message?: string): FieldValidator<unknown> {
   return {
     metadata: { minSize: min },
     async validate(field, value) {
+      const fieldLabel = displayFieldName(field);
       if (!Array.isArray(value) || value.length < min) {
-        return { field, rule: 'minSize', message: message ?? `${field} must have at least ${min} item(s)` };
+        return { field, rule: 'minSize', message: message ?? `${fieldLabel} must have at least ${min} item(s)` };
       }
       return null;
     },
@@ -56,8 +58,9 @@ function maxSize(max: number, message?: string): FieldValidator<unknown> {
   return {
     metadata: { maxSize: max },
     async validate(field, value) {
+      const fieldLabel = displayFieldName(field);
       if (!Array.isArray(value) || value.length > max) {
-        return { field, rule: 'maxSize', message: message ?? `${field} must have at most ${max} item(s)` };
+        return { field, rule: 'maxSize', message: message ?? `${fieldLabel} must have at most ${max} item(s)` };
       }
       return null;
     },

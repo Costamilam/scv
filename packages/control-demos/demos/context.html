@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Role-aware form | Control Lab</title>
+  </head>
+  <body data-demo="context">
+    <main>
+      <header class="page-heading">
+        <div><p class="eyebrow">Control / 03</p><h1>Role-aware form</h1></div>
+        <p class="heading-note">Change the role to update the validation context and allowed values.</p>
+      </header>
+      <div class="workspace">
+        <section class="panel">
+          <div class="panel-header"><h2>Review settings</h2></div>
+          <div class="panel-body">
+            <form id="context-form">
+              <div class="field"><label for="role">User role</label><select id="role" name="role"><option value="member">Member</option><option value="admin">Admin</option></select></div>
+              <div class="field"><label for="visibility">Visibility</label><select id="visibility" name="visibility"><option value="public">Public</option><option value="private">Private</option></select><small class="error" data-error="visibility"></small></div>
+              <div class="field"><label for="approval">Approval code</label><input id="approval" name="approval" /><small class="error" data-error="approval"></small></div>
+              <div class="actions"><button type="submit">Check access</button></div>
+              <p class="status" id="status" aria-live="polite">Role context is active</p>
+            </form>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-header"><h2>Validation context</h2></div>
+          <div class="panel-body"><pre id="snapshot"></pre></div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/demos/context.ts"></script>
+  </body>
+</html>

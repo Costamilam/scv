@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registered controls | Control Lab</title>
+  </head>
+  <body data-demo="register">
+    <main>
+      <header class="page-heading">
+        <div><p class="eyebrow">Control / 04</p><h1>Registered controls</h1></div>
+        <p class="heading-note">Native inputs register by name; the consent checkbox demonstrates an explicit path.</p>
+      </header>
+      <div class="workspace">
+        <section class="panel">
+          <div class="panel-header"><h2>Preferences</h2></div>
+          <div class="panel-body">
+            <form id="preferences-form">
+              <div class="field"><label for="nickname">Nickname</label><input id="nickname" name="nickname" /><small class="error" data-error="nickname"></small></div>
+              <div class="field"><label for="frequency">Email frequency</label><select id="frequency" name="frequency"><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div>
+              <label class="choice"><input id="consent" type="checkbox" /><span>Send me product updates</span></label>
+              <div class="actions"><button type="submit">Save preferences</button><button id="reset" class="secondary" type="button">Reset</button></div>
+              <p class="status" id="status" aria-live="polite">Inputs are connected to the control</p>
+            </form>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-header"><h2>Form snapshot</h2></div>
+          <div class="panel-body"><pre id="snapshot"></pre></div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/demos/register.ts"></script>
+  </body>
+</html>

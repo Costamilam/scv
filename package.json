@@ -2,16 +2,22 @@
   "name": "validator-control-monorepo",
   "private": true,
   "scripts": {
-    "build": "pnpm --filter @packages/validator build && pnpm --filter @packages/react build && pnpm --filter @packages/validator-demos build && pnpm --filter @packages/validator-tests build",
-    "start": "pnpm --filter @packages/validator start & pnpm --filter @packages/react start & wait",
+    "build": "pnpm --filter @packages/validator build && pnpm --filter @packages/control build && pnpm --filter @packages/react build && pnpm --filter @packages/validator-demos build && pnpm --filter @packages/control-demos build && pnpm --filter @packages/validator-tests build && pnpm --filter @packages/control-tests build",
+    "start": "pnpm --filter @packages/validator start & pnpm --filter @packages/control start & pnpm --filter @packages/react start & wait",
     "build:validator": "pnpm --filter @packages/validator build",
     "start:validator": "pnpm --filter @packages/validator start",
+    "build:control": "pnpm --filter @packages/control build",
+    "start:control": "pnpm --filter @packages/control start",
+    "build:control-demos": "pnpm --filter @packages/control-demos build",
+    "start:control-demos": "pnpm --filter @packages/control-demos start",
+    "build:control-tests": "pnpm --filter @packages/control-tests build",
+    "test:control": "pnpm --filter @packages/control-tests test",
     "build:validator-demos": "pnpm --filter @packages/validator-demos build",
     "run:validator-demos": "pnpm --filter @packages/validator-demos all",
-    "dev:validator-demos": "pnpm --filter @packages/validator-demos dev",
+    "start:validator-demos": "pnpm --filter @packages/validator-demos start",
     "run:validator-demo": "pnpm --filter @packages/validator-demos one --",
     "build:validator-tests": "pnpm --filter @packages/validator-tests build",
-    "test": "pnpm --filter @packages/validator-tests test",
+    "test": "pnpm --filter @packages/validator-tests test && pnpm --filter @packages/control-tests test",
     "test:watch": "pnpm --filter @packages/validator-tests start",
     "build:react": "pnpm --filter @packages/react build",
     "start:react": "pnpm --filter @packages/react start",
@@ -22,6 +28,7 @@
     "typescript": "^5.0.0"
   },
   "dependencies": {
-    "validator": "link:packages/validator"
+    "validator": "link:packages/validator",
+    "control": "link:packages/control"
   }
 }

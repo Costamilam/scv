@@ -72,3 +72,7 @@ export function writeTransformedValue(parentData: Record<string, unknown>, field
     parentData[Number(arrayIndex[1])] = value;
   }
 }
+
+export function displayFieldName(fieldName: string | null): string {
+  return fieldName ?? 'value';
+}

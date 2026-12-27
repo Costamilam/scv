@@ -5,7 +5,7 @@ describe('general rules and builders', () => {
   it.each([null, undefined, ''])('required rejects %s', async (value) => {
     const result = await field(required()).validate(value);
     expect(result.isValid).toBe(false);
-    expect(result.errors).toEqual([{ field: 'value', rule: 'required', message: 'value is required' }]);
+    expect(result.errors).toEqual([{ field: null, rule: 'required', message: 'value is required' }]);
   });
 
   it('allows non-empty values and custom required messages', async () => {
@@ -27,7 +27,7 @@ describe('general rules and builders', () => {
 
     const invalid = await field(oneOf(['red', 'blue'])).validate('green');
     expect(invalid.errors[0]).toEqual({
-      field: 'value',
+      field: null,
       rule: 'oneOf',
       message: 'value must be one of: red, blue',
     });
@@ -46,10 +46,10 @@ describe('general rules and builders', () => {
     await expect(field(test(() => undefined)).validate('x')).resolves.toMatchObject({ isValid: true });
     await expect(field(test(() => false, 'Rejected')).validate('x')).resolves.toMatchObject({
       isValid: false,
-      errors: [{ field: 'value', rule: 'test', message: 'Rejected' }],
+      errors: [{ field: null, rule: 'test', message: 'Rejected' }],
     });
     await expect(field(test(() => 'Specific reason')).validate('x')).resolves.toMatchObject({
-      errors: [{ field: 'value', rule: 'test', message: 'Specific reason' }],
+      errors: [{ field: null, rule: 'test', message: 'Specific reason' }],
     });
   });
 
@@ -67,5 +67,11 @@ describe('general rules and builders', () => {
     expect(shared).toHaveLength(2);
     expect(merge(...shared)).toEqual({ mode: 'merge', validators: shared });
     expect(replace(...shared)).toEqual({ mode: 'replace', validators: shared });
+  });
+  
+  it('uses null rather than a synthetic field name when validating a standalone value', async () => {
+    const result = await field(string()).validate(42);
+    expect(result.errors[0]?.field).toBeNull();
+    expect(result.errors[0]?.message).toContain('value');
   });
 });

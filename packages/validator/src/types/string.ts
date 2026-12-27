@@ -1,12 +1,13 @@
 import type { FieldValidator } from '../types.js';
 import { transform } from '../general.js';
+import { displayFieldName } from '../utils/value.js';
 
 export function string(message?: string): FieldValidator<unknown> {
   return {
     metadata: { string: true },
     async validate(field, value) {
       if (typeof value !== 'string') {
-        return { field, rule: 'string', message: message ?? `${field} must be a string` };
+        return { field, rule: 'string', message: message ?? `${displayFieldName(field)} must be a string` };
       }
       return null;
     },
@@ -21,7 +22,7 @@ function validateMinLength(min: number, message?: string): FieldValidator<unknow
         return {
           field,
           rule: 'minLength',
-          message: message ?? `${field} must have at least ${min} characters`,
+          message: message ?? `${displayFieldName(field)} must have at least ${min} characters`,
         };
       }
       return null;
@@ -37,7 +38,7 @@ function validateMaxLength(max: number, message?: string): FieldValidator<unknow
         return {
           field,
           rule: 'maxLength',
-          message: message ?? `${field} must have at most ${max} characters`,
+          message: message ?? `${displayFieldName(field)} must have at most ${max} characters`,
         };
       }
       return null;
@@ -54,7 +55,7 @@ function validatePattern(regex: RegExp, message?: string): FieldValidator<unknow
         return {
           field,
           rule: 'pattern',
-          message: message ?? `${field} does not match the required pattern`,
+          message: message ?? `${displayFieldName(field)} does not match the required pattern`,
         };
       }
       return null;
@@ -68,7 +69,7 @@ function validateEmail(message?: string): FieldValidator<unknown> {
     metadata: { email: true },
     async validate(field, value) {
       if (typeof value !== 'string' || !emailRegex.test(value)) {
-        return { field, rule: 'email', message: message ?? `${field} must be a valid email` };
+        return { field, rule: 'email', message: message ?? `${displayFieldName(field)} must be a valid email` };
       }
       return null;
     },
@@ -77,7 +78,7 @@ function validateEmail(message?: string): FieldValidator<unknown> {
 
 function trimString(): FieldValidator<string> {
   return transform<unknown, unknown>(
-    (value) => (typeof value === 'string' ? value.trim() : value),
+    (value) => (typeof value === 'string' ? value.trim().replace(/\s\s+/g, ' ') : value),
     { trim: 'before' },
   ) as FieldValidator<string>;
 }

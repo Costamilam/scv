@@ -1,12 +1,34 @@
-# Validator Demos
+# @packages/validator-demos
 
-Runnable, documented examples for the public `@packages/validator` API. Source files are grouped by the same areas as the validator package; each log is followed by a comment with its expected output.
+Conjunto de exemplos executáveis da API pública de `@packages/validator`. Cada arquivo demonstra uma área do pacote e registra o resultado esperado junto ao código.
 
-## Commands
+## Tecnologia e dependências
 
-- `pnpm --filter @packages/validator-demos build` compiles all demo files.
-- `pnpm --filter @packages/validator-demos run run` builds and executes every demo.
-- `pnpm --filter @packages/validator-demos dev` watches and executes the full demo entry point.
-- `pnpm --filter @packages/validator-demos one types/string` executes only the string examples.
+- TypeScript.
+- `tsx` para executar os arquivos TypeScript e observar mudanças.
+- `@packages/validator` via dependência workspace.
 
-Available individual demos are `general`, `group`, `list`, `types/string`, `types/number`, `types/boolean`, `context`, and `transform`.
+## Scripts (`npm run ...`)
+
+Executados dentro de `packages/validator-demos`:
+
+- `npm run build` — compila `@packages/validator` e faz a checagem/compilação TypeScript das demos.
+- `npm run start` — compila o validator e executa TypeScript em modo watch.
+- `npm run dev` — compila o validator e inicia `tsx watch src/index.ts`.
+- `npm run all` — compila tudo e executa `dist/index.js`, rodando todas as demos.
+- `npm run one` — compila tudo e usa `scripts/run-one.ts` para selecionar uma demo.
+
+A raiz também oferece `npm run build:validator-demos` e `npm run run:validator-demos`.
+
+## O que cada demo faz
+
+- `general` — composição de `field`, `required`, metadados, `oneOf`, `test`, `when`, `merge`, `replace` e `rules`.
+- `group` — schemas de objetos planos/aninhados, metadados de campos, `group.omit`, `group.truncate` e `validateAt`.
+- `list` — validação de cada item, limites mínimo/máximo, erros indexados e truncamento de arrays.
+- `types/string` — validação de string, comprimento, regex, e-mail e normalização por trim/case.
+- `types/number` — tipo numérico, NaN, parsing, inteiros, limites e sinal positivo/negativo.
+- `types/boolean` — booleano estrito e parsing de formatos boolean-compatible.
+- `context` — contexto externo em regras condicionais, testes, allowed values e transformações.
+- `transform` — stages before/after, transformações assíncronas e uso do contexto de validação.
+
+Exemplo de execução individual: `npm run one -- types/string`.

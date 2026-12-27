@@ -17,7 +17,7 @@ describe('group namespace and Validator', () => {
     expect(result.errors).toEqual([{
       field: 'profile.email',
       rule: 'email',
-      message: 'email must be a valid email',
+      message: 'profile.email must be a valid email',
     }]);
   });
 

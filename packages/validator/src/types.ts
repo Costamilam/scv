@@ -1,5 +1,5 @@
 export type ValidationError = {
-  field: string;
+  field: string | null;
   rule: string;
   message: string;
 };
@@ -19,7 +19,7 @@ export type ValidateOptions = {
 export type FieldMetadata = Record<string, unknown>;
 
 export type ValidationContext = Record<string, unknown> & {
-  field?: string;
+  field?: string | null;
   data?: Record<string, unknown>;
   context?: ValidationContext;
   metadata?: FieldMetadata;
@@ -36,7 +36,7 @@ export type FieldValidator<T = unknown> = {
    * @param data - The full parent object being validated. Use for cross-field validation.
    */
   validate(
-    field: string,
+    field: string | null,
     value: T,
     data: Record<string, unknown>,
     context?: ValidationContext,

@@ -69,7 +69,7 @@ export class Validator {
 
   /** @internal Runs this validator's rules as a field-level check. */
   async _runRules(
-    fieldName: string,
+    fieldName: string | null,
     value: unknown,
     parentData: Record<string, unknown>,
     valueResult?: { value: unknown },
@@ -97,7 +97,7 @@ export class Validator {
         const nextValue = await transform(currentValue as never, transformContext);
         currentValue = nextValue;
 
-        if (writeToParent) writeTransformedValue(parentData, fieldName, nextValue);
+        if (writeToParent && fieldName !== null) writeTransformedValue(parentData, fieldName, nextValue);
       }
     }
 
@@ -119,7 +119,7 @@ export class Validator {
         const nextValue = await transform(currentValue as never, transformContext);
         currentValue = nextValue;
 
-        if (writeToParent) writeTransformedValue(parentData, fieldName, nextValue);
+        if (writeToParent && fieldName !== null) writeTransformedValue(parentData, fieldName, nextValue);
       }
     }
 
@@ -136,10 +136,14 @@ export class Validator {
           validationContext,
         );
         currentValue = subgroupValue.value;
-        if (writeToParent) writeTransformedValue(parentData, fieldName, currentValue);
+        if (writeToParent && fieldName !== null) writeTransformedValue(parentData, fieldName, currentValue);
         if (subgroupError !== null) {
           const subgroupErrors = Array.isArray(subgroupError) ? subgroupError : [subgroupError];
           for (const error of subgroupErrors) {
+            if (fieldName === null || error.field === null) {
+              errors.push(error);
+              continue;
+            }
             const isAlreadyPrefixed = error.field === fieldName || error.field.startsWith(`${fieldName}.`);
             errors.push({ ...error, field: isAlreadyPrefixed ? error.field : `${fieldName}.${error.field}` });
           }
@@ -151,7 +155,7 @@ export class Validator {
       if (Array.isArray(currentValue)) {
         for (let i = 0; i < currentValue.length; i++) {
           const itemError = await this.#listItemValidator._runRules(
-            `${fieldName}[${i}]`,
+            fieldName === null ? `[${i}]` : `${fieldName}[${i}]`,
             currentValue[i],
             currentValue as unknown as Record<string, unknown>,
             undefined,
@@ -172,8 +176,9 @@ export class Validator {
         for (const key in this.#fields) {
           const fieldValidator = this.#fields[key];
           const childValue = (currentValue as Record<string, unknown>)[key];
+          const childFieldName = fieldName === null ? key : `${fieldName}.${key}`;
           const childError = await fieldValidator._runRules(
-            key,
+            childFieldName,
             childValue,
             currentValue as Record<string, unknown>,
             undefined,
@@ -241,14 +246,14 @@ export class Validator {
     if (!this.#fields && this.#rules.length > 0) {
       const valueResult = { value };
       const context = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>;
-      const error = await this._runRules('value', value, context, valueResult, false, this.meta, options?.context);
+      const error = await this._runRules(null, value, context, valueResult, false, this.meta, options?.context);
       const list = Array.isArray(error) ? error : error ? [error] : [];
       return { isValid: list.length === 0, errors: list, value: valueResult.value };
     }
 
     if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.keys(value as object).length) {
       const valueResult = { value };
-      const error = await this._runRules('value', value, {}, valueResult, false, this.meta, options?.context);
+      const error = await this._runRules(null, value, {}, valueResult, false, this.meta, options?.context);
       const list = Array.isArray(error) ? error : error ? [error] : [];
       return { isValid: list.length === 0, errors: list, value: valueResult.value };
     }

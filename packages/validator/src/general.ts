@@ -6,6 +6,7 @@ import type {
   TransformMode,
   ValidationContext,
 } from './types.js';
+import { displayFieldName } from './utils/value.js';
 
 export type WhenCondition =
   | ((value: unknown, data: Record<string, unknown>, context: ValidationContext) => boolean | Promise<boolean>)
@@ -130,7 +131,7 @@ export function field(...validators: (FieldValidator<any> | Validator)[]): Valid
           context?.schema ?? validator.meta,
           context?.context,
         );
-        if (Object.prototype.hasOwnProperty.call(data, fieldName)) {
+        if (fieldName !== null && Object.prototype.hasOwnProperty.call(data, fieldName)) {
           data[fieldName] = valueResult.value;
         }
         return error;
@@ -183,7 +184,7 @@ export function required(message?: string): FieldValidator<unknown> {
     metadata: { required: true },
     async validate(field, value) {
       if (value === null || value === undefined || value === '') {
-        return { field, rule: 'required', message: message ?? `${field} is required` };
+        return { field, rule: 'required', message: message ?? `${displayFieldName(field)} is required` };
       }
       return null;
     },
@@ -197,6 +198,7 @@ export function oneOf<T>(
   return {
     metadata: { oneOf: Array.isArray(values) ? values : 'dynamic' },
     async validate(field, value, data, context) {
+      const fieldLabel = displayFieldName(field);
       const allowedValues = typeof values === 'function'
         ? await values(value, data, context ?? {})
         : values;
@@ -204,7 +206,7 @@ export function oneOf<T>(
         return {
           field,
           rule: 'oneOf',
-          message: message ?? `${field} must be one of: ${allowedValues.join(', ')}`,
+          message: message ?? `${fieldLabel} must be one of: ${allowedValues.join(', ')}`,
         };
       }
       return null;
@@ -244,13 +246,14 @@ export function test<TData extends Record<string, unknown> = Record<string, unkn
   return {
     metadata: { test: true },
     async validate(field, value, data, context) {
+      const fieldLabel = displayFieldName(field);
       const result = await fn(value, data as TData, context ?? {});
       if (result === true || result === null || result === undefined) return null;
       if (typeof result === 'string') {
         return { field, rule: 'test', message: result };
       }
       // result === false
-      return { field, rule: 'test', message: message ?? `${field} is invalid` };
+      return { field, rule: 'test', message: message ?? `${fieldLabel} is invalid` };
     },
   };
 }

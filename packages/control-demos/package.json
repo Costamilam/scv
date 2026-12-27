@@ -1,0 +1,18 @@
+{
+  "name": "@packages/control-demos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm --filter @packages/validator build && pnpm --filter @packages/control build && vite build",
+    "start": "pnpm --filter @packages/validator build && pnpm --filter @packages/control build && vite --host 0.0.0.0",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@packages/control": "workspace:*",
+    "@packages/validator": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^5.4.21"
+  }
+}

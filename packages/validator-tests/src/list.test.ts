@@ -5,14 +5,14 @@ describe('list namespace', () => {
   it('validates arrays and rejects non-array values', async () => {
     await expect(list(field(string())).validate(['a', 'b'])).resolves.toMatchObject({ isValid: true });
     await expect(list(field(string())).validate('not an array')).resolves.toMatchObject({
-      errors: [{ field: 'value', rule: 'list', message: 'value must be an array' }],
+      errors: [{ field: null, rule: 'list', message: 'value must be an array' }],
     });
   });
 
   it('validates each item and reports indexed error paths', async () => {
     const result = await list(field(required(), string())).validate(['valid', '', 3]);
     expect(result.isValid).toBe(false);
-    expect(result.errors.map((error) => error.field)).toEqual(['value[1]', 'value[2]']);
+    expect(result.errors.map((error) => error.field)).toEqual(['[1]', '[2]']);
     expect(result.errors.map((error) => error.rule)).toEqual(['required', 'string']);
   });
 
@@ -60,6 +60,6 @@ describe('list namespace', () => {
     }));
     const result = await items.validate([{ id: 1 }, {}]);
     expect(result.errors).toHaveLength(1);
-    expect(result.errors[0]?.field).toBe('value[1]');
+    expect(result.errors[0]?.field).toBe('[1]');
   });
 });
