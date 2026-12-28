@@ -1,3 +1,22 @@
+# Validator e Control v2
+
+Consulte os guias de API, fluxogramas e migração de [validator](packages/validator/README.md) e [control](packages/control/README.md). O primeiro normaliza e valida a árvore de dados; o segundo mantém a entrada bruta e gerencia a interação e o envio.
+
+## Builds e testes do workspace
+
+Execute `pnpm install` na raiz. O pnpm usa as dependências declaradas nos pacotes para ordenar os builds e compilar cada pacote selecionado uma única vez **por comando**, sem cache entre execuções.
+
+| Comando na raiz | Bibliotecas compiladas antes dos testes |
+| --- | --- |
+| `npm run test:utils` | `utils` |
+| `npm run test:validator` | `utils` → `validator` |
+| `npm run test:control` | `utils` → `validator` → `control` |
+| `npm run test` | `utils` → `validator` → `control`, uma vez para as três suítes |
+
+O comando agregado seleciona as dependências transitivas com `@packages/*-tests^...`, verifica os tipos dos testes e executa Vitest nos pacotes `*-tests`. Cada pacote de testes também aceita `npm run test` no próprio diretório.
+
+`npm run build` compila os pacotes que têm script de build. Para um único alvo com suas dependências, use `npm run build:control`, por exemplo. O filtro `@packages/control...` inclui o alvo; `@packages/control^...` seleciona apenas suas dependências. O script `build` local de cada biblioteca ou demo compila somente aquele pacote.
+
 ## ✅ Resumo do pacote validator
 
 O pacote em `index.ts` é uma biblioteca de validação estrutural para objetos e campos, com foco em esquemas declarativos. Ela permite definir regras para cada propriedade de um objeto, validar o conjunto completo e também validar um campo específico por caminho (como `address.street` ou `items.0.name`).
@@ -76,7 +95,7 @@ Em `general.ts`, ficam as operações gerais:
 - `when()`: seleciona regras com base nos dados ou no contexto;
 - `rules()`: agrupa várias regras em um array tipado.
 
-Essa camada permite tanto validações simples quanto cruzadas entre campos, porque a função `validate` recebe o objeto inteiro como `data`.
+Essa camada permite validações cruzadas: cada regra recebe o objeto pai como `data` e pode ler a raiz em `context.root`.
 
 ---
 
@@ -132,11 +151,9 @@ O funcionamento geral é:
 1. você define um schema com `group(...)`;
 2. cada campo é criado com `field(...)`;
 3. cada campo recebe uma ou mais regras;
-4. `await validate()` percorre os campos e aguarda as regras;
-5. se alguma falhar, gera um erro `{ field, rule, message }`;
-6. `validateAt()` navega por um caminho e valida somente aquele ponto.
-
-A parte mais interessante é o suporte de navegação por caminho em estruturas aninhadas e arrays, feito pela lógica interna de `#navigate` em `validator.ts`. Isso permite validar `users.0.email` ou `profile.address.city` sem revalidar tudo.
+4. `await schema.validate(data)` executa todos os `before`, verifica as regras e executa os `after`;
+5. falhas de dados geram erros `{ field, rule, message }`; falhas técnicas rejeitam a Promise;
+6. `validateAt()` normaliza a árvore e restringe as verificações e o pós-processamento ao alvo e seus descendentes.
 
 ---
 

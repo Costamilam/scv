@@ -2,33 +2,86 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
     <title>Profile form | Control Lab</title>
   </head>
   <body data-demo="profile">
     <main>
       <header class="page-heading">
-        <div><p class="eyebrow">Control / 01</p><h1>Profile form</h1></div>
+        <div>
+          <p class="eyebrow">Control / 01</p>
+          <h1>Profile form</h1>
+        </div>
         <p class="heading-note">Edit the fields and submit to inspect current form state.</p>
       </header>
+
       <div class="workspace">
         <section class="panel">
           <div class="panel-header"><h2>Account details</h2></div>
+
           <div class="panel-body">
             <form id="profile-form">
-              <div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" /><small class="error" data-error="name"></small></div>
-              <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" /><small class="error" data-error="email"></small></div>
-              <div class="actions"><button type="submit">Save profile</button><button class="secondary" id="reset" type="button">Reset</button></div>
-              <p class="status" id="status" aria-live="polite">Waiting for input</p>
+              <div class="field">
+                <label for="name">Full name</label>
+                <input
+                  id="name"
+                  name="name"
+                  autocomplete="name"
+                />
+                <small
+                  class="error"
+                  data-error="name"
+                ></small>
+              </div>
+
+              <div class="field">
+                <label for="email">Email</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                />
+                <small
+                  class="error"
+                  data-error="email"
+                ></small>
+              </div>
+
+              <div class="actions">
+                <button type="submit">Save profile</button>
+                <button
+                  class="secondary"
+                  id="reset"
+                  type="button"
+                >
+                  Reset
+                </button>
+              </div>
+              <p
+                class="status"
+                id="status"
+                aria-live="polite"
+              >
+                Waiting for input
+              </p>
             </form>
           </div>
         </section>
+
         <section class="panel">
           <div class="panel-header"><h2>Live state</h2></div>
+
           <div class="panel-body"><pre id="snapshot"></pre></div>
         </section>
       </div>
     </main>
-    <script type="module" src="/src/demos/profile.ts"></script>
+    <script
+      type="module"
+      src="/src/demos/profile.ts"
+    ></script>
   </body>
 </html>

@@ -24,6 +24,9 @@ importers:
 
   packages/control:
     dependencies:
+      '@packages/utils':
+        specifier: workspace:*
+        version: link:../utils
       '@packages/validator':
         specifier: workspace:*
         version: link:../validator
@@ -80,7 +83,30 @@ importers:
         specifier: ^5.4.21
         version: 5.4.21(@types/node@25.9.3)
 
+  packages/utils:
+    devDependencies:
+      vite:
+        specifier: ^5.4.21
+        version: 5.4.21(@types/node@25.9.3)
+
+  packages/utils-tests:
+    dependencies:
+      '@packages/utils':
+        specifier: workspace:*
+        version: link:../utils
+    devDependencies:
+      typescript:
+        specifier: ^5.0.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.9
+        version: 2.1.9(@types/node@25.9.3)
+
   packages/validator:
+    dependencies:
+      '@packages/utils':
+        specifier: workspace:*
+        version: link:../utils
     devDependencies:
       vite:
         specifier: ^5.4.21

@@ -18,9 +18,10 @@ const requestedDemo = process.argv
 
 if (!requestedDemo || !(requestedDemo in demos)) {
   console.error(`Choose one demo: ${Object.keys(demos).join(', ')}`);
+
   process.exitCode = 1;
 } else {
   const loadDemo = demos[requestedDemo as keyof typeof demos];
-  const demo = await loadDemo();
-  await demo.runDemo();
+
+  loadDemo().then((demo) => demo.runDemo());
 }

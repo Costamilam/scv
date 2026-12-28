@@ -13,7 +13,7 @@ const schema = field(
             string(),
             string.min(2),
             string.trim(),
-            transform((value: string, context) => context.preserveWhitespace === true ? value : value.replace(/\s+/g, ' '), { normalizeWhitespace: 'before' })
+            transform((value: string, context) => context.external.preserveWhitespace === true ? value : value.replace(/\s+/g, ' '), { normalizeWhitespace: 'before' })
         ),
         age: field(
             meta({ label: 'Idade' }),
@@ -64,7 +64,7 @@ const schema = field(
 
 const roleSchema = group({
     status: field(when(
-        (_value, _data, context) => context.userRole === 'adm',
+        (_value, _data, context) => context.external.userRole === 'adm',
         oneOf(['draft', 'published']),
         oneOf(['draft']),
     )),

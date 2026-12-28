@@ -1,3 +1,5 @@
+import type { Validator } from './validator';
+
 export type ValidationError = {
   field: string | null;
   rule: string;
@@ -11,27 +13,36 @@ export type ValidationResult<T = unknown> = {
 };
 
 export type ValidateOptions = {
-  /** Stop validating remaining fields after the first field that produces an error. */
+  /** Stop the validation phase at the first error, without skipping after transforms. */
   stopOnFirstError?: boolean;
-  context?: ValidationContext;
+  context?: ExternalContext;
 };
 
 export type FieldMetadata = Record<string, unknown>;
 
-export type ValidationContext = Record<string, unknown> & {
-  field?: string | null;
-  data?: Record<string, unknown>;
-  context?: ValidationContext;
-  metadata?: FieldMetadata;
-  schema?: FieldMetadata;
-};
+export type ExternalContext = Record<string, unknown>;
+
+export type ValidationContext = Readonly<{
+  field: string | null;
+  data: Record<string, unknown>;
+  external: Readonly<ExternalContext>;
+  metadata: Readonly<FieldMetadata>;
+  schema: Readonly<FieldMetadata>;
+  root: unknown;
+  stopOnFirstError: boolean;
+}>;
 
 export type TransformMode = 'before' | 'after';
 
+export type TransformRule<T = unknown> = {
+  metadata?: FieldMetadata;
+  transform(value: T, context: ValidationContext): unknown;
+  transformMode?: TransformMode;
+};
+
 export type FieldValidator<T = unknown> = {
   metadata?: FieldMetadata;
-  transform?: (value: T, context: ValidationContext) => unknown;
-  transformMode?: TransformMode;
+  transform?: never;
   /**
    * @param data - The full parent object being validated. Use for cross-field validation.
    */
@@ -39,21 +50,22 @@ export type FieldValidator<T = unknown> = {
     field: string | null,
     value: T,
     data: Record<string, unknown>,
-    context?: ValidationContext,
+    context: ValidationContext,
   ): Promise<ValidationError | ValidationError[] | null>;
 };
 
 export type FieldValidatorGroup<T = unknown> = FieldValidator<T>[];
 
-/** Input shape passed to `group()` — maps each field to its validator list. */
+export type Rule = FieldValidator | TransformRule;
+
 export type GroupFields<T extends Record<string, unknown>> = {
-  [K in keyof T]?: FieldValidatorGroup<T[K]>;
+  [K in keyof T]?: Validator;
 };
 
-/** Schema object returned by `group()`. */
-export type Schema<T extends Record<string, unknown>> = {
-  metadata: { [K in keyof T]?: FieldMetadata };
-  validate<D = T>(data: D, options?: ValidateOptions): Promise<ValidationResult>;
+export type Schema<Output = unknown> = {
+  readonly meta: FieldMetadata;
+  validate(data: unknown, options?: ValidateOptions): Promise<ValidationResult<Output>>;
+  validateAt(path: string, data: unknown, options?: ValidateOptions): Promise<ValidationResult<Output>>;
 };
 
 export type InferSchemaType<S> = S extends Schema<infer T> ? T : never;

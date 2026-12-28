@@ -1,0 +1,16 @@
+{
+  "name": "@packages/utils-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "pnpm --filter @packages/utils-tests^... run build && tsc --noEmit && vitest run"
+  },
+  "dependencies": {
+    "@packages/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "vitest": "^2.1.9"
+  }
+}

@@ -1,6 +1,6 @@
 import { form } from '@packages/control';
 import { field, group, required, string } from '@packages/validator';
-import { setStatus, showState } from '../shared.js';
+import { bindSubmit, renderErrors, setStatus, showState } from '../shared';
 
 const schema = group({
   address: group({
@@ -13,11 +13,10 @@ const schema = group({
 const control = form({
   schema,
   initialValues: { address: { street: '', city: '', postalCode: '' } },
-  validateOnChange: true,
-  validateOnBlur: true,
 });
 
-for (const input of document.querySelectorAll<HTMLInputElement>('[name]')) control.register(input);
+for (const input of document.querySelectorAll<HTMLInputElement>('[name]'))
+  control.register(input);
 
 const output = document.querySelector<HTMLElement>('#snapshot')!;
 const states = document.querySelector<HTMLElement>('#field-states')!;
@@ -26,15 +25,13 @@ const paths = ['address.street', 'address.city', 'address.postalCode'];
 
 control.subscribe((snapshot) => {
   showState(output, snapshot);
+  renderErrors(snapshot.visibleErrors);
   states.innerHTML = paths.map((path) => {
     const field = control.getField(path);
-    return `<div class="state-item"><div class="state-label">${path}</div><div class="state-value">touched ${field.touched} · dirty ${field.dirty}</div><div class="error">${field.error?.message ?? 'No error'}</div></div>`;
+
+    return `<div class="state-item"><div class="state-label">${path}</div><div class="state-value">touched ${field.touched} · dirty ${field.dirty}</div></div>`;
   }).join('');
-  setStatus(status, snapshot.isValid ? 'Address is valid' : `${snapshot.errors.length} issue(s)`, snapshot.isValid ? 'success' : 'error');
+  setStatus(status, snapshot.isValid ? 'Address is valid' : snapshot.validationStatus);
 });
 
-document.querySelector<HTMLFormElement>('#address-form')!.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const result = await control.submit();
-  setStatus(status, result.valid ? 'Address accepted' : 'Correct the highlighted fields', result.valid ? 'success' : 'error');
-});
+bindSubmit(control.submit, 'Address accepted', 'Correct the highlighted fields');

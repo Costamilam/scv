@@ -1,27 +1,24 @@
-export type * from './types.js';
+export type * from './types';
 
-export { Validator } from './validator.js';
+export { Validator } from './validator';
 
-export { group } from './group.js';
+export { group } from './group';
 
-export { list } from './list.js';
+export { list } from './list';
 
-export { string } from './types/string.js';
+export { string } from './types/string';
 
-export { number } from './types/number.js';
+export { number } from './types/number';
 
-export { boolean } from './types/boolean.js';
+export { boolean } from './types/boolean';
 
 export {
-	field,
-	merge,
-	meta,
-	oneOf,
-	replace,
-	required,
-	rules,
-	test,
-	transform,
-	when,
-} from './general.js';
-
+  field,
+  meta,
+  oneOf,
+  required,
+  rules,
+  test,
+  transform,
+  when,
+} from './general';

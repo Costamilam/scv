@@ -1,6 +1,6 @@
 import { form } from '@packages/control';
 import { boolean, field, group, meta, oneOf, required, string } from '@packages/validator';
-import { setStatus, showState } from '../shared.js';
+import { bindSubmit, renderErrors, setStatus, showState } from '../shared';
 
 const schema = group({
   nickname: field(meta({ label: 'Nickname' }), required(), string(), string.min(2)),
@@ -21,17 +21,18 @@ control.register(document.querySelector<HTMLInputElement>('#consent')!, { path: 
 
 const output = document.querySelector<HTMLElement>('#snapshot')!;
 const status = document.querySelector<HTMLElement>('#status')!;
-control.subscribe('values', (snapshot) => showState(output, snapshot));
-control.subscribe('errors', (snapshot) => {
-  for (const element of document.querySelectorAll<HTMLElement>('[data-error]')) {
-    element.textContent = control.getError(element.dataset.error!)?.message ?? '';
-  }
-  setStatus(status, snapshot.isValid ? 'Preferences are valid' : 'Check the nickname', snapshot.isValid ? 'success' : 'error');
-});
 
-document.querySelector<HTMLFormElement>('#preferences-form')!.addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const result = await control.submit();
-  setStatus(status, result.valid ? 'Preferences saved' : 'Please correct the nickname', result.valid ? 'success' : 'error');
+control.subscribe(snapshot => {
+  showState(output, snapshot);
+  setStatus(status, snapshot.isValid ? 'Preferences are valid' : snapshot.validationStatus);
 });
-document.querySelector<HTMLButtonElement>('#reset')!.addEventListener('click', () => void control.reset());
+control.subscribe('visibleErrors', snapshot => renderErrors(snapshot.visibleErrors));
+
+bindSubmit(control.submit, 'Preferences saved', 'Please correct the nickname');
+document.querySelector<HTMLButtonElement>('#reset')!.addEventListener(
+  'click',
+  () => {
+    HTMLFormElement.prototype.reset.call(document.querySelector('form'));
+    void control.reset();
+  },
+);

@@ -1,4 +1,4 @@
-export { form } from './control.js';
+export { form } from './control';
 export type {
   BooleanTree,
   Control,
@@ -13,4 +13,12 @@ export type {
   FieldControl,
   FieldSnapshot,
   RegisterOptions,
-} from './types.js';
+  ValidationStatus,
+  ErrorSource,
+  ExternalContext,
+  FieldMetadata,
+  ValidateOptions,
+  ValidationContext,
+  ValidationError,
+  ValidationResult,
+} from './types';

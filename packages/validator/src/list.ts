@@ -1,10 +1,7 @@
-import { Validator } from './validator.js';
-import type { FieldValidator } from './types.js';
-import { field, transform } from './general.js';
-import { displayFieldName } from './utils/value.js';
-
-export type SubgroupRule = FieldValidator<unknown> & { _schema: Validator };
-export type ListRule = FieldValidator<unknown> & { _itemValidator: Validator };
+import { Validator } from './validator';
+import type { FieldValidator, TransformRule, Rule } from './types';
+import { field, transform } from './general';
+import { displayFieldName } from './utils/value';
 
 /**
  * Validates each item in an array field using a `Validator` created with `field()`.
@@ -18,19 +15,26 @@ export type ListRule = FieldValidator<unknown> & { _itemValidator: Validator };
  * items: field(required(), list(field(group(itemSchema))))
  */
 export function list(
-  itemValidator: Validator | FieldValidator<any>,
-  ...rules: FieldValidator<any>[]
+  itemValidator: Validator | Rule,
+  ...rules: Rule[]
 ): Validator {
-  const normalizedItemValidator = itemValidator instanceof Validator ? itemValidator : field(itemValidator);
+  const normalizedItemValidator = itemValidator instanceof Validator
+    ? itemValidator
+    : field(itemValidator);
 
   return new Validator(
     [
       {
         metadata: { list: true },
-        async validate(fieldName, value) {
+        async validate(fieldName: string | null, value: unknown) {
           if (!Array.isArray(value)) {
-            return { field: fieldName, rule: 'list', message: `${displayFieldName(fieldName)} must be an array` };
+            return {
+              field: fieldName,
+              rule: 'list',
+              message: `${displayFieldName(fieldName)} must be an array`,
+            };
           }
+
           return null;
         },
       },
@@ -46,9 +50,15 @@ function minSize(min: number, message?: string): FieldValidator<unknown> {
     metadata: { minSize: min },
     async validate(field, value) {
       const fieldLabel = displayFieldName(field);
+
       if (!Array.isArray(value) || value.length < min) {
-        return { field, rule: 'minSize', message: message ?? `${fieldLabel} must have at least ${min} item(s)` };
+        return {
+          field,
+          rule: 'minSize',
+          message: message ?? `${fieldLabel} must have at least ${min} item(s)`,
+        };
       }
+
       return null;
     },
   };
@@ -59,24 +69,35 @@ function maxSize(max: number, message?: string): FieldValidator<unknown> {
     metadata: { maxSize: max },
     async validate(field, value) {
       const fieldLabel = displayFieldName(field);
+
       if (!Array.isArray(value) || value.length > max) {
-        return { field, rule: 'maxSize', message: message ?? `${fieldLabel} must have at most ${max} item(s)` };
+        return {
+          field,
+          rule: 'maxSize',
+          message: message ?? `${fieldLabel} must have at most ${max} item(s)`,
+        };
       }
+
       return null;
     },
   };
 }
 
-function truncateList(maxItems?: number): FieldValidator<unknown> {
-  if (maxItems !== undefined && (!Number.isInteger(maxItems) || maxItems < 0)) {
+function truncateList(maxItems?: number): TransformRule {
+  if (maxItems !== undefined && (!Number.isInteger(maxItems) || maxItems < 0))
     throw new RangeError('maxItems must be a non-negative integer');
-  }
 
-  return transform((value, context) => {
-    if (!Array.isArray(value)) return value;
-    const limit = maxItems ?? context.maxSize;
-    return typeof limit === 'number' ? value.slice(0, limit) : value;
-  }, { truncate: 'before' });
+  return transform(
+    (value, context) => {
+      if (!Array.isArray(value))
+        return value;
+
+      const limit = maxItems ?? context.metadata.maxSize;
+
+      return typeof limit === 'number' ? value.slice(0, limit) : value;
+    },
+    { truncate: 'before' },
+  );
 }
 
 export namespace list {
@@ -84,4 +105,3 @@ export namespace list {
   export const max = maxSize;
   export const truncate = truncateList;
 }
-

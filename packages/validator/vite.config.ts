@@ -3,6 +3,7 @@ import { resolve } from 'path';
 
 export default defineConfig({
   build: {
+    rollupOptions: { external: ['@packages/utils'] },
     lib: {
       entry: resolve(__dirname, 'src/index.ts'),
       name: 'ValidatorTs',

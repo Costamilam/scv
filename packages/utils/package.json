@@ -1,0 +1,22 @@
+{
+  "name": "@packages/utils",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "scripts": {
+    "build": "vite build && tsc --emitDeclarationOnly",
+    "start": "vite build --watch & tsc --emitDeclarationOnly --watch"
+  },
+  "devDependencies": {
+    "vite": "^5.4.21"
+  }
+}

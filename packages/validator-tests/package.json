@@ -4,9 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm --filter @packages/validator build && tsc --project tsconfig.json --noEmit",
-    "start": "pnpm --filter @packages/validator build && vitest",
-    "test": "pnpm --filter @packages/validator build && vitest run"
+    "test": "pnpm --filter @packages/validator-tests^... run build && tsc --noEmit && vitest run"
   },
   "dependencies": {
     "@packages/validator": "workspace:*"

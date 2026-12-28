@@ -1,6 +1,6 @@
 {
   "name": "@packages/validator",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -15,6 +15,9 @@
   "scripts": {
     "build": "vite build && tsc --emitDeclarationOnly",
     "start": "vite build --watch & tsc --emitDeclarationOnly --watch"
+  },
+  "dependencies": {
+    "@packages/utils": "workspace:*"
   },
   "devDependencies": {
     "vite": "^5.4.21"

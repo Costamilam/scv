@@ -10,15 +10,11 @@ Suite Vitest que verifica o state manager `@packages/control` integrado ao schem
 
 ## Scripts (`npm run ...`)
 
-Executados dentro de `packages/control-tests`:
-
-- `npm run build` — compila `validator` e `control`, depois checa os testes sem emitir arquivos.
-- `npm run start` — compila as dependências e inicia Vitest em modo watch/interativo.
-- `npm run test` — compila as dependências e executa a suite uma vez.
-
-A raiz oferece `npm run build:control-tests` e `npm run test:control`.
+Execute `npm run test` neste diretório ou `npm run test:control` na raiz. O comando compila `utils`, `validator` e `control`, verifica os tipos com `tsc --noEmit` e executa Vitest. Na raiz, `npm run test` executa todas as suítes com builds compartilhados.
 
 ## O que é testado
+
+`revision.test.ts` usa Promises liberadas manualmente para simular edição, mudança de contexto, reset, destruição e envios concorrentes. Verifica entrada bruta e saída transformada, erros visíveis no blur, caminhos de listas, flags e exceções. Um `EventTarget` real exercita a deduplicação de eventos, `onError` e a remoção de listeners.
 
 O arquivo `control.test.ts` cobre:
 

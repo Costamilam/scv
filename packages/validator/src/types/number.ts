@@ -1,14 +1,19 @@
-import type { FieldValidator } from '../types.js';
-import { transform } from '../general.js';
-import { displayFieldName } from '../utils/value.js';
+import type { FieldValidator, TransformRule } from '../types';
+import { transform } from '../general';
+import { displayFieldName } from '../utils/value';
 
 export function number(message?: string): FieldValidator<unknown> {
   return {
     metadata: { number: true },
     async validate(field, value) {
       if (typeof value !== 'number' || Number.isNaN(value)) {
-        return { field, rule: 'number', message: message ?? `${displayFieldName(field)} must be a valid number` };
+        return {
+          field,
+          rule: 'number',
+          message: message ?? `${displayFieldName(field)} must be a valid number`,
+        };
       }
+
       return null;
     },
   };
@@ -19,8 +24,13 @@ function validateInteger(message?: string): FieldValidator<unknown> {
     metadata: { integer: true },
     async validate(field, value) {
       if (typeof value !== 'number' || !Number.isInteger(value)) {
-        return { field, rule: 'integer', message: message ?? `${displayFieldName(field)} must be an integer` };
+        return {
+          field,
+          rule: 'integer',
+          message: message ?? `${displayFieldName(field)} must be an integer`,
+        };
       }
+
       return null;
     },
   };
@@ -38,6 +48,7 @@ function validateMin(minimum: number, message?: string): FieldValidator<unknown>
           message: message ?? `${displayFieldName(field)} must be greater than or equal to ${minimum}`,
         };
       }
+
       return null;
     },
   };
@@ -55,6 +66,7 @@ function validateMax(maximum: number, message?: string): FieldValidator<unknown>
           message: message ?? `${displayFieldName(field)} must be less than or equal to ${maximum}`,
         };
       }
+
       return null;
     },
   };
@@ -72,6 +84,7 @@ function validateMore(than: number, message?: string): FieldValidator<unknown> {
           message: message ?? `${displayFieldName(field)} must be greater than ${than}`,
         };
       }
+
       return null;
     },
   };
@@ -89,6 +102,7 @@ function validateLess(than: number, message?: string): FieldValidator<unknown> {
           message: message ?? `${displayFieldName(field)} must be less than ${than}`,
         };
       }
+
       return null;
     },
   };
@@ -99,8 +113,13 @@ function validatePositive(message?: string): FieldValidator<unknown> {
     metadata: { positive: true },
     async validate(field, value) {
       if (typeof value !== 'number' || value <= 0) {
-        return { field, rule: 'positive', message: message ?? `${displayFieldName(field)} must be a positive number` };
+        return {
+          field,
+          rule: 'positive',
+          message: message ?? `${displayFieldName(field)} must be a positive number`,
+        };
       }
+
       return null;
     },
   };
@@ -111,21 +130,33 @@ function validateNegative(message?: string): FieldValidator<unknown> {
     metadata: { negative: true },
     async validate(field, value) {
       if (typeof value !== 'number' || value >= 0) {
-        return { field, rule: 'negative', message: message ?? `${displayFieldName(field)} must be a negative number` };
+        return {
+          field,
+          rule: 'negative',
+          message: message ?? `${displayFieldName(field)} must be a negative number`,
+        };
       }
+
       return null;
     },
   };
 }
 
-function parseNumber(): FieldValidator<unknown> {
-  return transform((value) => {
-    if (typeof value === 'number') return value;
-    if (typeof value !== 'string' || value.trim() === '') return value;
+function parseNumber(): TransformRule {
+  return transform(
+    (value) => {
+      if (typeof value === 'number')
+        return value;
 
-    const converted = Number(value);
-    return Number.isFinite(converted) ? converted : value;
-  }, { parseNumber: 'before' });
+      if (typeof value !== 'string' || value.trim() === '')
+        return value;
+
+      const converted = Number(value);
+
+      return Number.isFinite(converted) ? converted : value;
+    },
+    { parseNumber: 'before' },
+  );
 }
 
 export namespace number {

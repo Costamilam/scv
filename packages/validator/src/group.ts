@@ -1,6 +1,7 @@
-import { Validator } from './validator.js';
-import { transform } from './general.js';
-import type { FieldValidator } from './types.js';
+import { isPlainObject } from '@packages/utils';
+import { Validator } from './validator';
+import { transform } from './general';
+import type { TransformRule, GroupFields } from './types';
 
 /**
  * Creates a validation schema for an object. It also works as the nested schema
@@ -22,38 +23,53 @@ import type { FieldValidator } from './types.js';
  * });
  */
 export function group<T extends Record<string, unknown> = Record<string, unknown>>(
-  fields: { [K in keyof T]?: Validator } | Validator,
+  fields: GroupFields<T> | Validator,
 ): Validator {
-  if (fields instanceof Validator) return fields;
+  if (fields instanceof Validator)
+    return fields;
+
   return new Validator([], fields as Record<string, Validator>);
 }
 
-function omitFields(...fieldNames: string[]): FieldValidator<unknown> {
-  return transform((value, context) => {
-    if (value === null || typeof value !== 'object' || Array.isArray(value) || value instanceof Date) {
-      return value;
-    }
+function omitFields(...fieldNames: string[]): TransformRule {
+  return transform(
+    value => {
+      if (!isPlainObject(value))
+        return value;
 
-    const result = { ...(value as Record<string, unknown>) };
-    for (const fieldName of fieldNames) delete result[fieldName];
-    return result;
-  }, { omit: 'before' });
+      const result = { ...value };
+
+      for (const fieldName of fieldNames)
+        delete result[fieldName];
+
+      return result;
+    },
+    { omit: 'before' },
+  );
 }
 
-function truncateGroup(): FieldValidator<unknown> {
-  return transform((value, context) => {
-    if (value === null || typeof value !== 'object' || Array.isArray(value) || value instanceof Date) {
-      return value;
-    }
+function truncateGroup(): TransformRule {
+  return transform(
+    (value, context) => {
+      if (!isPlainObject(value))
+        return value;
 
-    const fields = (context.fields as Record<string, unknown> | undefined) ?? {};
-    const source = value as Record<string, unknown>;
-    const result: Record<string, unknown> = {};
-    for (const key of Object.keys(fields)) {
-      if (Object.prototype.hasOwnProperty.call(source, key)) result[key] = source[key];
-    }
-    return result;
-  }, { truncateGroup: 'before' });
+      const fields = context.metadata.fields;
+
+      if (!isPlainObject(fields))
+        return {};
+
+      const result: Record<string, unknown> = {};
+
+      for (const key of Object.keys(fields)) {
+        if (Object.prototype.hasOwnProperty.call(value, key))
+          result[key] = value[key];
+      }
+
+      return result;
+    },
+    { truncateGroup: 'before' },
+  );
 }
 
 export namespace group {

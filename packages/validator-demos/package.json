@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm --filter @packages/validator build && tsc --project tsconfig.json",
-    "start": "pnpm --filter @packages/validator start && tsc --project tsconfig.json --watch",
-    "dev": "pnpm --filter @packages/validator build && tsx watch src/index.ts",
-    "all": "pnpm run build && node dist/index.js",
-    "one": "pnpm run build && tsx scripts/run-one.ts"
+    "build": "tsc --project tsconfig.json",
+    "start": "pnpm --filter @packages/validator-demos^... run build && tsc --project tsconfig.json --watch",
+    "dev": "pnpm --filter @packages/validator-demos^... run build && tsx watch src/index.ts",
+    "all": "pnpm --filter @packages/validator-demos... run build && node dist/index.js",
+    "one": "pnpm --filter @packages/validator-demos... run build && tsx scripts/run-one.ts"
   },
   "dependencies": {
     "@packages/validator": "workspace:*"

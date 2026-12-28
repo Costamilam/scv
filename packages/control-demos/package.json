@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "pnpm --filter @packages/validator build && pnpm --filter @packages/control build && vite build",
-    "start": "pnpm --filter @packages/validator build && pnpm --filter @packages/control build && vite --host 0.0.0.0",
+    "build": "vite build",
+    "start": "pnpm --filter @packages/control-demos^... run build && vite --host 0.0.0.0",
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
